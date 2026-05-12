@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ============================================================
 # MPLAB X Project .gitignore (Fixed for Portability)
 # ============================================================
@@ -50,3 +51,7 @@ a.out
 # must be shared for the project to open on other machines.
 projects/gencompdb.py
 projects/stepper_part5.X/nbproject/Makefile-default.mk
+=======
+/projects/template.X/build/
+/projects/template.X/dist/
+>>>>>>> motor_service
