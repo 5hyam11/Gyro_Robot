@@ -1,0 +1,9 @@
+BasedOnStyle: Google
+Language: Cpp
+IndentWidth: 2
+TabWidth: 2
+UseTabs: false
+PrintfStyle: google
+BreakBeforeFirstLine: true
+AllowShortIfStatementsOnASingleLine: true
+ColumnLimit: 80

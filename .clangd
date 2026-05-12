@@ -1,0 +1,10 @@
+CompileFlags:
+  Add:
+    - -Iinclude
+    - -Isrc
+    - -Iece118-library/include
+    - -Iece118-library/src
+    - -I/Applications/microchip/mplabx/v6.30/packs/Microchip/PIC32MX_DFP/1.7.200/xc32/include
+    - -target
+    - mipsel-none-elf
+    - -mcpu=mips32r2

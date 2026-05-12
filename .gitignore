@@ -1,0 +1,52 @@
+# ============================================================
+# MPLAB X Project .gitignore (Fixed for Portability)
+# ============================================================
+
+# --- MPLAB X Build Artifacts ---
+build/
+dist/
+nbproject/build/
+nbproject/dist/
+nbproject/disassembly/
+_build/
+out/
+Package-*
+.generated_files/
+*.o
+*.o.d
+*.elf
+*.hex
+*.cof
+*.map
+
+# --- MPLAB X Project Configuration (CRITICAL FOR PORTABILITY) ---
+# We ignore the private folder but KEEP everything else in nbproject
+nbproject/private/
+private/
+# MPLAB X Generated Project Files
+nbproject/Makefile-*
+nbproject/Package-*
+
+# --- General Exclusions ---
+*.class
+*.log
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- C / Embedded ---
+a.out
+*.exe
+*.zip
+*.tar.gz
+
+# --- IDE Specific ---
+.vscode/
+.cache/
+
+# NOTE: We do NOT ignore *.xml or *.properties globally here 
+# because nbproject/project.properties and nbproject/project.xml 
+# must be shared for the project to open on other machines.
+projects/gencompdb.py
+projects/stepper_part5.X/nbproject/Makefile-default.mk
