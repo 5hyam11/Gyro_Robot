@@ -1,32 +1,55 @@
 #include <xc.h>
 #include "BOARD.h"
+#include "Drive.h"
 #include <stdio.h>
 
-#define TAPE_ACTIVE_LEVEL 1   
-int main(void)
+static void delay_ms(uint32_t ms)
 {
     uint32_t i;
-    uint8_t raw;
-    uint8_t is_on_tape;
- 
-    BOARD_Init();
-    TRISBbits.TRISB2 = 1;
-    AD1PCFGbits.PCFG2 = 1;   
- 
-    printf("\r\n\r\n=== Tape Sensor Test ===\r\n");
-    printf("0 = on white surface, 1 = on black tape\r\n\r\n");
- 
-    while (1) {
-        raw = PORTBbits.RB2;
-        is_on_tape = (raw == TAPE_ACTIVE_LEVEL) ? 1 : 0;
- 
-        printf("On tape: %d\r\n", is_on_tape);
- 
-        // delay so terminal isn't spammed
-        for (i = 0; i < 1000000; i++) {
-            ;
-        }
+    for (i = 0; i < ms * 8000; i++) {
+        ;
     }
- 
+}
+
+int main(void)
+{
+    BOARD_Init();
+
+    if (!Drive_Init()) {
+        printf("Drive_Init FAILED\r\n");
+        while (1) ;
+    }
+
+    printf("\r\n=== Drive test (one cycle) ===\r\n");
+
+    printf("FORWARD\r\n");
+    Drive_Forward(1000);
+    delay_ms(2000);
+
+    Drive_Stop();
+    delay_ms(500);
+
+    printf("BACKWARD\r\n");
+    Drive_Backward(1000);
+    delay_ms(2000);
+
+    Drive_Stop();
+    delay_ms(500);
+
+    printf("LEFT\r\n");
+    Drive_Left(1000);
+    delay_ms(2000);
+
+    Drive_Stop();
+    delay_ms(500);
+
+    printf("RIGHT\r\n");
+    Drive_Right(1000);
+    delay_ms(2000);
+
+    Drive_Stop();
+    printf("DONE\r\n");
+
+    while (1) ;
     return 0;
 }
