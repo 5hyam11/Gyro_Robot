@@ -4,20 +4,6 @@
 #include "IO_Ports.h"
 #include "Drive.h"
 
-/*
- * Mecanum drive on two L298N H-bridges.
- *
- * Back motor direction pins moved to PORTZ in case PORTX pins are bad:
- *   FL  PWM=Y12  IN1=X03  IN2=X04
- *   FR  PWM=Y10  IN1=X05  IN2=X06
- *   BL  PWM=Z06  IN1=Z03  IN2=Z04
- *   BR  PWM=X11  IN1=Z05  IN2=Z07
- *
- * Only 5 PWM-capable pins exist on the Uno32 hardware:
- *   PWM_PORTZ06, PWM_PORTY12, PWM_PORTY10, PWM_PORTY04, PWM_PORTX11
- * We use 4 of them. PWM_PORTY04 is left free now.
- */
-
 /* PWM pins */
 #define PWM_FL  PWM_PORTY12
 #define PWM_FR  PWM_PORTY10
@@ -157,4 +143,37 @@ void Drive_Right(uint16_t speed)
     SetMotor(MOTOR_FR, -(int16_t)speed);
     SetMotor(MOTOR_BL, -(int16_t)speed);
     SetMotor(MOTOR_BR,  (int16_t)speed);
+}
+
+
+void Drive_SetMecanum(int16_t y, int16_t x, int16_t spin)
+{
+    int16_t fl = y + x + spin;
+    int16_t fr = y - x - spin;
+    int16_t bl = y - x + spin;
+    int16_t br = y + x - spin;
+    
+    int16_t maxMag = DRIVE_MAX_SPEED;
+    int16_t absFL = (fl < 0) ? -fl : fl;
+    int16_t absFR = (fr < 0) ? -fr : fr;
+    int16_t absBL = (bl < 0) ? -bl : bl;
+    int16_t absBR = (br < 0) ? -br : br;
+  
+    int16_t peak = absFL;
+    if (absFR > peak) peak = absFR;
+    if (absBL > peak) peak = absBL;
+    if (absBR > peak) peak = absBR;
+
+    if (peak > maxMag) {
+
+        fl = (int16_t)(((int32_t)fl * maxMag) / peak);
+        fr = (int16_t)(((int32_t)fr * maxMag) / peak);
+        bl = (int16_t)(((int32_t)bl * maxMag) / peak);
+        br = (int16_t)(((int32_t)br * maxMag) / peak);
+    }
+
+    SetMotor(MOTOR_FL, fl);
+    SetMotor(MOTOR_FR, fr);
+    SetMotor(MOTOR_BL, bl);
+    SetMotor(MOTOR_BR, br);
 }
