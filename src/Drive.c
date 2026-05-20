@@ -6,30 +6,30 @@
 
 /* PWM pins */
 #define PWM_FL  PWM_PORTY12
-#define PWM_FR  PWM_PORTY10
+#define PWM_FR  PWM_PORTY04
 #define PWM_BL  PWM_PORTZ06
-#define PWM_BR  PWM_PORTX11
+#define PWM_BR  PWM_PORTY10
 
 /* Direction pins */
-#define FL_IN1_TRIS   PORTX03_TRIS
-#define FL_IN1_LAT    PORTX03_LAT
-#define FL_IN2_TRIS   PORTX04_TRIS
-#define FL_IN2_LAT    PORTX04_LAT
+#define FL_IN1_TRIS   PORTZ03_TRIS
+#define FL_IN1_LAT    PORTZ03_LAT
+#define FL_IN2_TRIS   PORTZ04_TRIS
+#define FL_IN2_LAT    PORTZ04_LAT
 
-#define FR_IN1_TRIS   PORTX05_TRIS
-#define FR_IN1_LAT    PORTX05_LAT
-#define FR_IN2_TRIS   PORTX06_TRIS
-#define FR_IN2_LAT    PORTX06_LAT
+#define FR_IN1_TRIS   PORTY05_TRIS
+#define FR_IN1_LAT    PORTY05_LAT
+#define FR_IN2_TRIS   PORTY06_TRIS
+#define FR_IN2_LAT    PORTY06_LAT
 
-#define BL_IN1_TRIS   PORTZ03_TRIS
-#define BL_IN1_LAT    PORTZ03_LAT
-#define BL_IN2_TRIS   PORTZ04_TRIS
-#define BL_IN2_LAT    PORTZ04_LAT
+#define BL_IN1_TRIS   PORTZ08_TRIS
+#define BL_IN1_LAT    PORTZ08_LAT
+#define BL_IN2_TRIS   PORTZ10_TRIS
+#define BL_IN2_LAT    PORTZ10_LAT
 
-#define BR_IN1_TRIS   PORTZ05_TRIS
-#define BR_IN1_LAT    PORTZ05_LAT
-#define BR_IN2_TRIS   PORTZ07_TRIS
-#define BR_IN2_LAT    PORTZ07_LAT
+#define BR_IN1_TRIS   PORTY07_TRIS
+#define BR_IN1_LAT    PORTY07_LAT
+#define BR_IN2_TRIS   PORTY08_TRIS
+#define BR_IN2_LAT    PORTY08_LAT
 
 typedef enum {
     MOTOR_FL = 0,
@@ -97,10 +97,10 @@ uint8_t Drive_Init(void)
     if (PWM_AddPins(PWM_FL | PWM_FR | PWM_BL | PWM_BR) != SUCCESS) return 0;
     PWM_SetFrequency(PWM_5KHZ);
 
-    PWM_SetDutyCycle(PWM_FL, 0);
-    PWM_SetDutyCycle(PWM_FR, 0);
-    PWM_SetDutyCycle(PWM_BL, 0);
-    PWM_SetDutyCycle(PWM_BR, 0);
+    PWM_SetDutyCycle(PWM_FL, 1000);
+    PWM_SetDutyCycle(PWM_FR, 1000);
+    PWM_SetDutyCycle(PWM_BL, 1000);
+    PWM_SetDutyCycle(PWM_BR, 1000);
 
     return 1;
 }
