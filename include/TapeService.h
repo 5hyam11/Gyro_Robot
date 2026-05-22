@@ -7,15 +7,13 @@
 
 typedef enum {
     TAPE_FRONT_LEFT = 0,
-    TAPE_FRONT_1 = 1,
-    TAPE_FRONT_2 = 2,
-    TAPE_FRONT_RIGHT = 3,
+    TAPE_FRONT = 1,
+    TAPE_FRONT_RIGHT = 2,
     TAPE_LEFT = 4,
     TAPE_LEFT_REAR = 5,
     TAPE_RIGHT = 6,
     TAPE_RIGHT_REAR = 7,
-    TAPE_REAR_1= 8,
-    TAPE_REAR_2 = 9
+    TAPE_REAR = 8,
 } TapeSensorIndex_t;
 
 /*

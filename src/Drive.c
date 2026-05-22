@@ -37,7 +37,8 @@ typedef enum {
     MOTOR_BL = 2,
     MOTOR_BR = 3
 } Motor_t;
-
+// Drive speed min is 650
+// Drive speed max is 1000
 static void SetMotor(Motor_t which, int16_t signed_speed)
 {
     uint16_t mag;
