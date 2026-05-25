@@ -4,29 +4,28 @@
 # ============================================================
 
 # --- MPLAB X Build Artifacts ---
-build/
-dist/
-nbproject/build/
-nbproject/dist/
-nbproject/disassembly/
-_build/
-out/
-Package-*
-.generated_files/
+*.d
+*.pre
+*.p1
+*.lst
+*.sym
+*.obj
 *.o
-*.o.d
-*.elf
-*.hex
-*.cof
-*.map
-
-# --- MPLAB X Project Configuration (CRITICAL FOR PORTABILITY) ---
-# We ignore the private folder but KEEP everything else in nbproject
+*.sdb
+*.obj.dmp
+html/
 nbproject/private/
-private/
-# MPLAB X Generated Project Files
+nbproject/Package-*.bash
 nbproject/Makefile-*
-nbproject/Package-*
+build/
+nbbuild/
+dist/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+funclist
+disassembly/
+*.map
 
 # --- General Exclusions ---
 *.class
