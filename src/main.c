@@ -1,53 +1,33 @@
+/*
+ * File: main.c
+ */
+
 #include <xc.h>
 #include <stdio.h>
 #include "BOARD.h"
+#include "ES_Configure.h"
+#include "ES_Framework.h"
 #include "Drive.h"
 
-
-#define SPEED 1000
 int main(void)
 {
     BOARD_Init();
 
-    printf("\r\nDrive forward\r\n");
+    printf("\r\n\r\n=== Sluggers Droid ===\r\n");
 
     if (!Drive_Init()) {
-        printf("Drive_Init failed\r\n");
+        printf("FATAL: Drive_Init failed\r\n");
         while (1) ;
     }
+    Drive_Stop();
+    printf("Drive: OK\r\n");
 
-    /* y = forward, x = 0, spin = 0 */
-    Drive_SetMecanum(SPEED, 0, 0);
-    for(int i = 0; i < 10000; i++){
-        printf("%d",i);
-        
+    if (ES_Initialize() != Success) {
+        printf("FATAL: ES_Initialize failed\r\n");
+        while (1) ;
     }
-    printf("Drive Stop\n");
-    Drive_Stop();
-    Drive_SetMecanum(-SPEED, 0, 0);
-    for(int i = 0; i < 10000; i++){
-        printf("%d",i);
-        
-    }
-    printf("Drive Stop\n");
-    Drive_Stop();
-    
-    
-    Drive_SetMecanum(0, SPEED, 0);
-    for(int i = 0; i < 10000; i++){
-        printf("%d",i);
-        
-    }
-    printf("Drive Stop\n");
-    Drive_Stop();
-    
-    Drive_SetMecanum(0, -SPEED, 0);
-    for(int i = 0; i < 10000; i++){
-        printf("%d",i);
-        
-    }
-    printf("Drive Stop\n");
-    Drive_Stop();
-   
+    printf("Framework: OK. Running...\r\n");
+
+    ES_Run();   /* never returns */
     return 0;
 }
