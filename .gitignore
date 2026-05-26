@@ -51,3 +51,16 @@ projects/stepper_part5.X/nbproject/Makefile-default.mk
 /projects/template.X/build/
 /projects/template.X/dist/
 >>>>>>> motor_service
+
+.generated_files/
+build/
+dist/
+nbproject/
+Makefile*
+Package-*
+private/
+_build/
+!cmake/**/user.cmake
+cmake/**/.generated/*
+cmake/**/CMake*
+out/

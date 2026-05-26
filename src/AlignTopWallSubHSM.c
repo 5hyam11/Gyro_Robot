@@ -31,14 +31,13 @@
 #include <stdio.h>
 
 #include "BOARD.h"
-#include "Drive.h"
 #include "ES_Configure.h"
 #include "ES_Events.h"
 #include "ES_Framework.h"
-#include "TemplateSubHSM.h"
+#include "GYRO.h"
 
 // extra services and other modules
-#include "TapeService.h"
+#include "GYRO_TapeService.h"
 
 /*******************************************************************************
  * MODULE #DEFINES                                                             *
@@ -47,44 +46,33 @@
 #define K_TRANS 0.4f
 #define K_ROT 0.3f
 
+#define TRANSITION_TO(targetState, eventType) \
+  do {                                        \
+    nextState = (targetState);                \
+    makeTransition = TRUE;                    \
+    ThisEvent.EventType = (eventType);        \
+  } while (0)
+
 typedef enum {
   InitPSubState,
-  SearchingForLine,
-  Aligning,
-  AlignedHold
+  searchForLine,
+  DriftLeft,
+  DriftRight,
+  Lost,
+  Aligned,
 } TopWallAlignState_t;
 
 static const char* StateNames[] = {
-  "InitPSubState",     //
-  "SearchingForLine",  //
-  "Aligning",          //
-  "AlignedHold"        //
+  "InitPSubState",  //
+  "SearchForLine",  //
+  "DriftLeft",      //
+  "DriftRight",     //
+  "Lost",           //
+  "Aligned",        //
 };
 /*******************************************************************************
  * PRIVATE FUNCTIONS
  *******************************************************************************/
-static void PerformAlignmentCalculations(ES_Event TapeSensor) {
-    int targetX = BaseSpeed.x;
-    int targetY = BaseSpeed.y;
-    int targetOmega = 0;
-
-    if (right && !left) {
-        targetVx += K_TRANS;
-    } else if (left && !right) {
-        targetVx -= K_TRANS;
-    }
-
-    if (center) {
-        if (right && !left) {
-            targetOmega = (TargetArray == ARRAY_FRONT) ? -K_ROT : K_ROT;
-        } else if (left && !right) {
-            targetOmega = (TargetArray == ARRAY_FRONT) ? K_ROT : -K_ROT;
-        }
-    }
-
-    Drive_SetMecanum(targetVx, targetVy, targetOmega);
-}
-
 
 /*******************************************************************************
  * PRIVATE FUNCTION PROTOTYPES                                                 *
@@ -156,52 +144,55 @@ ES_Event RunAlignTopWallSubHSM(ES_Event ThisEvent) {
       {
         // Transition logic from Initial Pseudo-State
         // Attempt to enter the first active state (SearchingForLine)
-        nextState = SearchingForLine;
-        makeTransition = TRUE;
-        ThisEvent.EventType =
-            ES_NO_EVENT;  // Consume event after initiating transition
+        TRANSITION_TO(searchForLine, ES_NO_EVENT);
       }
       break;
-
-    case SearchingForLine:  // State for searching for the target line
-                            // Handle events relevant to searching (e.g.,
-                            // EVENT_START_SEARCH)
+    case searchForLine:
+      // State for searching for the target line
+      // handes transition to correction states
       if (ThisEvent.EventType == ES_ENTRY) {
-        DriveMecanumChassis(BaseSpeed.vx, BaseSpeed.vy, 0.0f);
-      }
-
-      if (ThisEvent.EventType == TAPE_DETECTED) {
-        printf("Event [TAPE_DETECTED] triggered by sensor: ");
-        PrintSensorName((TapeSensorIndex_t)ThisEvent.EventParam);
-        printf("\n");
-
-        nextState = Aligning;
-        makeTransition = TRUE;
+      } else if (ThisEvent.EventType == TAPE_DETECTED) {
+        TapeSensorIndex_t tapeValue = ThisEvent.EventParam;
+        if (tapeValue == (TAPE_FRONT_LEFT & TAPE_FRONT_RIGHT)) {
+        }
+        TRANSITION_TO(, ES_NO_EVENT);
+      } else if (ThisEvent.EventType == ES_EXIT) {
         ThisEvent.EventType = ES_NO_EVENT;
       }
       break;
-      break;
 
-    case Aligning:  // State for actively aligning
-      // Handle events relevant to alignment (e.g., EVENT_ALIGNMENT_COMPLETE)
-      if (ThisEvent.EventType == ES_ALIGNMENT_COMPLETE) {
-        // Successfully aligned, transition to holding state
-        nextState = AlignedHold;
-        makeTransition = TRUE;
+    case DriftLeft:
+      if (ThisEvent.EventType == ES_ENTRY) {
+      } else if (ThisEvent.EventType) {  // do
+
+      } else if (ThisEvent.EventType == ES_EXIT) {
         ThisEvent.EventType = ES_NO_EVENT;
       }
-      // In a real implementation, 'Do' logic would run here if no transition
-      // occurs
+      // Default: Stay in this state until an exit condition is met
       break;
 
-    case AlignedHold:  // State for holding position
-      // Handle events that might trigger exit from hold (e.g.,
-      // EVENT_USER_ABORT)
-      if (ThisEvent.EventType == ES_USER_ABORT) {
-        // Abort sequence, maybe go back to searching
-        nextState = InitPSubState;
-        makeTransition = TRUE;
-        ThisEvent.EventType = ES_NO_EVENT;
+    case DriftRight:
+      if (ThisEvent.EventType == ES_ENTRY) {
+      } else if (ThisEvent.EventType) {  // do
+
+      } else if (ThisEvent.EventType == ES_EXIT) {
+      }
+      // Default: Stay in this state until an exit condition is met
+      break;
+    case Lost:
+      if (ThisEvent.EventType == ES_ENTRY) {
+      } else if (ThisEvent.EventType) {  // do
+
+      } else if (ThisEvent.EventType == ES_EXIT) {
+      }
+      // Default: Stay in this state until an exit condition is met
+      break;
+
+    case Aligned:
+      if (ThisEvent.EventType == ES_ENTRY) {
+      } else if (ThisEvent.EventType) {  // do
+
+      } else if (ThisEvent.EventType == ES_EXIT) {
       }
       // Default: Stay in this state until an exit condition is met
       break;

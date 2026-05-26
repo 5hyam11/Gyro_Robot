@@ -115,12 +115,12 @@ uint8_t TapeService_AnyOnTape(void) {
 
 static void ConfigurePins(void) {
     PORTV03_TRIS = 1;   // Sensor 0   TAPE_FRONT_LEFT
-    PORTV04_TRIS = 1;   // Sensor 1   TAPE_FRONT_1
+    PORTV04_TRIS = 1;   // Sensor 1   TAPE_FRONT
     PORTV05_TRIS = 1;   // Sensor 2   TAPE_FRONT_RIGHT
     PORTV06_TRIS = 1;   // Sensor 3   TAPE_LEFT
-    PORTV07_TRIS = 1;   // Sensor 4   TAPE_LEFT_REAR
+    PORTV07_TRIS = 1;   // Sensor 4   TAPE_REAR_LEFT
     PORTV08_TRIS = 1;   // Sensor 5   TAPE_RIGHT
-    PORTW03_TRIS = 1;   // Sensor 6   TAPE_RIGHT_REAR
+    PORTW03_TRIS = 1;   // Sensor 6   TAPE_REAR_RIGHT
     PORTW04_TRIS = 1;   // Sensor 7   TAPE_REAR
 }
 
