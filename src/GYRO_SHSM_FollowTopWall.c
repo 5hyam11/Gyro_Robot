@@ -26,7 +26,7 @@
  * MODULE #INCLUDE                                                             *
  ******************************************************************************/
 
-#include "AlignTopWallSubHSM.h"
+#include "GYRO_SHSM_FollowTopWall.h"
 
 #include <stdio.h>
 
@@ -55,20 +55,22 @@
 
 typedef enum {
   InitPSubState,
-  searchForLine,
-  DriftLeft,
-  DriftRight,
-  Lost,
-  Aligned,
+  // line following and adjustments
+  followLine,  // default following state
+  RecoverCW,   // recover clockwise
+  RecoverCCW,  // recover counterclockwise
+  // object avoidance and recovery
+  AvoidDown,     // go around object
+  AvoidForward,  // go above object
+  AboidBack,     // go back to line
+
 } TopWallAlignState_t;
 
 static const char* StateNames[] = {
   "InitPSubState",  //
-  "SearchForLine",  //
-  "DriftLeft",      //
-  "DriftRight",     //
-  "Lost",           //
-  "Aligned",        //
+  "followLine",     //
+  "RecoverCW",      //
+  "RecoverCCW",     //
 };
 /*******************************************************************************
  * PRIVATE FUNCTIONS
@@ -104,11 +106,11 @@ static uint8_t MyPriority;
  *        to rename this to something appropriate.
  *        Returns TRUE if successful, FALSE otherwise
  * @author J. Edward Carryer, 2011.10.23 19:25 */
-uint8_t InitTemplateSubHSM(void) {
+uint8_t InitSHSM_FollowTopWall(void) {
   ES_Event returnEvent;
 
   CurrentState = InitPSubState;
-  returnEvent = RunAlignTopWallSubHSM(INIT_EVENT);
+  returnEvent = RunSHSM_FollowTopWall(INIT_EVENT);
   if (returnEvent.EventType == ES_NO_EVENT) {
     return TRUE;
   }
@@ -116,23 +118,18 @@ uint8_t InitTemplateSubHSM(void) {
 }
 
 /**
- * @Function RunAlignTopWallSubHSM(ES_Event ThisEvent)
+ * @Function RunFollowTopWallSubHSM(ES_Event ThisEvent)
  * @param ThisEvent - the event (type and param) to be responded.
  * @return Event - return event (type and param), in general should be
  * ES_NO_EVENT
- * @brief This function is where you implement the whole of the heirarchical
- * state machine, as this is called any time a new event is passed to the event
- *        queue. This function will be called recursively to implement the
- * correct order for a state transition to be: exit current state -> enter next
- * state using the ES_EXIT and ES_ENTRY events.
- * @note Remember to rename to something appropriate.
- *       The lower level state machines are run first, to see if the event is
- * dealt with there rather than at the current level. ES_EXIT and ES_ENTRY
- * events are not consumed as these need to pass pack to the higher level state
- * machine.
- * @author J. Edward Carryer, 2011.10.23 19:25
- * @author Gabriel H Elkaim, 2011.10.23 19:25 */
-ES_Event RunAlignTopWallSubHSM(ES_Event ThisEvent) {
+ * @brief  implements the logic for the follow top wall substatemachine. ensures
+ * proper functionality and line following by bouncing between the front right
+ * and right sensor. in the event we encounter an object, we process the object
+ * as a series of sub states, slide -Y, slide +X, slide -Y until over the edge
+ * tape, continue driving into follow line
+ * @note
+ */
+ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
   uint8_t makeTransition = FALSE;  // use to flag transition
   TopWallAlignState_t nextState;   // <- change type to correct enum
 
@@ -144,57 +141,71 @@ ES_Event RunAlignTopWallSubHSM(ES_Event ThisEvent) {
       {
         // Transition logic from Initial Pseudo-State
         // Attempt to enter the first active state (SearchingForLine)
-        TRANSITION_TO(searchForLine, ES_NO_EVENT);
+        TRANSITION_TO(followLine, ES_NO_EVENT);
       }
       break;
-    case searchForLine:
-      // State for searching for the target line
-      // handes transition to correction states
+    case followLine:
+      /**
+       * State for searching for the target line handes transition to correction
+       * states and following line
+       */
+      // state entered
       if (ThisEvent.EventType == ES_ENTRY) {
-      } else if (ThisEvent.EventType == TAPE_DETECTED) {
+        Drive_SetMecanum(0, 1000, 0);
+        ThisEvent.EventType = ES_NO_EVENT;
+      }
+      // process a tape detected event
+      else if (ThisEvent.EventType == TAPE_DETECTED) {
         TapeSensorIndex_t tapeValue = ThisEvent.EventParam;
-        if (tapeValue == (TAPE_FRONT_LEFT & TAPE_FRONT_RIGHT)) {
+        if (tapeValue == (TAPE_FRONT_RIGHT)) {
+          // do a counterclockwise rotation
+          TRANSITION_TO(RecoverCCW, ES_NO_EVENT);
         }
-        TRANSITION_TO(, ES_NO_EVENT);
-      } else if (ThisEvent.EventType == ES_EXIT) {
+        if (tapeValue == (TAPE_RIGHT)) {
+          // do a clockwise rotation
+          TRANSITION_TO(RecoverCW, ES_NO_EVENT);
+        }
+      }
+      // state exit
+      else if (ThisEvent.EventType == ES_EXIT) {
+        // reset motor speeds
+        Drive_SetMecanum(0, 0, 0);
         ThisEvent.EventType = ES_NO_EVENT;
       }
       break;
 
-    case DriftLeft:
+    case RecoverCW:
       if (ThisEvent.EventType == ES_ENTRY) {
-      } else if (ThisEvent.EventType) {  // do
-
+        // init timer for holding the turn (optional)
+        // start turning
+        Drive_SetMecanum(0, 1000, 600);
+        ThisEvent.EventType = ES_NO_EVENT;
+      } else if (ThisEvent.EventType == TAPE_LOST) {  // do check for timer
+        // end the timer event (if needed)
+        // stop the turn
+        TRANSITION_TO(followLine, ES_NO_EVENT);
       } else if (ThisEvent.EventType == ES_EXIT) {
+        Drive_SetMecanum(0, 0, 0);
         ThisEvent.EventType = ES_NO_EVENT;
       }
-      // Default: Stay in this state until an exit condition is met
       break;
 
-    case DriftRight:
+    case RecoverCCW:
       if (ThisEvent.EventType == ES_ENTRY) {
-      } else if (ThisEvent.EventType) {  // do
-
+        // init timer for holding the turn (optional)
+        // start turning
+        Drive_SetMecanum(0, 1000, -600);
+        ThisEvent.EventType = ES_NO_EVENT;
+      } else if (ThisEvent.EventType == TAPE_LOST) {
+        // Check specifically if the loss occurred on the front right sensor
+        if (ThisEvent.EventParam == TAPE_FRONT_RIGHT) {
+          // Action: Stop the turn and transition to followLine state
+          TRANSITION_TO(followLine, ES_NO_EVENT);
+        }
       } else if (ThisEvent.EventType == ES_EXIT) {
+        Drive_SetMecanum(0, 0, 0);
+        ThisEvent.EventType = ES_NO_EVENT;
       }
-      // Default: Stay in this state until an exit condition is met
-      break;
-    case Lost:
-      if (ThisEvent.EventType == ES_ENTRY) {
-      } else if (ThisEvent.EventType) {  // do
-
-      } else if (ThisEvent.EventType == ES_EXIT) {
-      }
-      // Default: Stay in this state until an exit condition is met
-      break;
-
-    case Aligned:
-      if (ThisEvent.EventType == ES_ENTRY) {
-      } else if (ThisEvent.EventType) {  // do
-
-      } else if (ThisEvent.EventType == ES_EXIT) {
-      }
-      // Default: Stay in this state until an exit condition is met
       break;
 
     default:  // all unhandled states fall into here
@@ -204,11 +215,11 @@ ES_Event RunAlignTopWallSubHSM(ES_Event ThisEvent) {
   if (makeTransition ==
       TRUE) {  // making a state transition, send EXIT and ENTRY
     // 1. Exit current state
-    RunAlignTopWallSubHSM(EXIT_EVENT);  // <- rename to your own Run function
+    RunSHSM_FollowTopWall(EXIT_EVENT);
     // 2. Change state
     CurrentState = nextState;
     // 3. Enter new state
-    RunAlignTopWallSubHSM(ENTRY_EVENT);  // <- rename to your own Run function
+    RunSHSM_FollowTopWall(ENTRY_EVENT);
   }
 
   ES_Tail();  // trace call stack end

@@ -52,7 +52,7 @@
  *        to rename this to something appropriate.
  *        Returns TRUE if successful, FALSE otherwise
  * @author J. Edward Carryer, 2011.10.23 19:25 */
-uint8_t InitAlignTopWallSubHSM(void);
+uint8_t InitSHSM_FollowTopWall(void);
 
 /**
  * @Function RunTemplateSubHSM(ES_Event ThisEvent)
@@ -69,7 +69,7 @@ uint8_t InitAlignTopWallSubHSM(void);
  *       not consumed as these need to pass pack to the higher level state machine.
  * @author J. Edward Carryer, 2011.10.23 19:25
  * @author Gabriel H Elkaim, 2011.10.23 19:25 */
-ES_Event RunAlignTopWallSubHSM(ES_Event ThisEvent);
+ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent);
 
 #endif /* SUB_HSM_Template_H */
 
