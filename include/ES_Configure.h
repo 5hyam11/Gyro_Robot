@@ -66,8 +66,8 @@ static const char *EventNames[] __attribute__((unused)) = {
 };
 
 /****************************************************************************/
-#define EVENT_CHECK_HEADER "TemplateEventChecker.h"
-#define EVENT_CHECK_LIST   TemplateCheckBattery
+#define EVENT_CHECK_HEADER <GYRO_EventChecker.h>
+#define EVENT_CHECK_LIST   SampleBeaconSensors
 
 /****************************************************************************/
 /* Timer wiring
@@ -80,13 +80,13 @@ static const char *EventNames[] __attribute__((unused)) = {
  *   Timer 6: FindFrontEdge tick (50ms re-check)
  */
 #define TIMER_UNUSED ((pPostFunc)0)
-#define TIMER0_RESP_FUNC PostAutoRobotHSM
+#define TIMER0_RESP_FUNC PostHSM
 #define TIMER1_RESP_FUNC PostTapeService
 #define TIMER2_RESP_FUNC TIMER_UNUSED
-#define TIMER3_RESP_FUNC PostAutoRobotHSM
-#define TIMER4_RESP_FUNC PostAutoRobotHSM
-#define TIMER5_RESP_FUNC PostAutoRobotHSM
-#define TIMER6_RESP_FUNC PostAutoRobotHSM
+#define TIMER3_RESP_FUNC PostHSM
+#define TIMER4_RESP_FUNC PostHSM
+#define TIMER5_RESP_FUNC PostHSM
+#define TIMER6_RESP_FUNC PostHSM
 #define TIMER7_RESP_FUNC TIMER_UNUSED
 #define TIMER8_RESP_FUNC TIMER_UNUSED
 #define TIMER9_RESP_FUNC TIMER_UNUSED
@@ -111,7 +111,7 @@ static const char *EventNames[] __attribute__((unused)) = {
 
 /* slot 1 - tape */
 #if NUM_SERVICES > 1
-#define SERV_1_HEADER "TapeService.h"
+#define SERV_1_HEADER "GYRO_TapeService.h"
 #define SERV_1_INIT InitTapeService
 #define SERV_1_RUN RunTapeService
 #define SERV_1_QUEUE_SIZE 8
@@ -119,9 +119,9 @@ static const char *EventNames[] __attribute__((unused)) = {
 
 /* slot 2 - top-level HSM */
 #if NUM_SERVICES > 2
-#define SERV_2_HEADER "AutoRobotHSM.h"
-#define SERV_2_INIT InitAutoRobotHSM
-#define SERV_2_RUN RunAutoRobotHSM
+#define SERV_2_HEADER "GYRO_HSM.h"
+#define SERV_2_INIT InitHSM
+#define SERV_2_RUN RunHSM
 #define SERV_2_QUEUE_SIZE 16
 #endif
 

@@ -4,7 +4,6 @@
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
-      <itemPath>../../include/TapeService.h</itemPath>
       <itemPath>../../ece118-library/include/AD.h</itemPath>
       <itemPath>../../ece118-library/include/BOARD.h</itemPath>
       <itemPath>../../ece118-library/include/ES_CheckEvents.h</itemPath>
@@ -24,21 +23,16 @@
       <itemPath>../../ece118-library/include/LED.h</itemPath>
       <itemPath>../../ece118-library/include/pwm.h</itemPath>
       <itemPath>../../ece118-library/include/RC_Servo.h</itemPath>
-      <itemPath>../../ece118-library/include/roach.h</itemPath>
       <itemPath>../../ece118-library/include/serial.h</itemPath>
       <itemPath>../../ece118-library/include/timers.h</itemPath>
       <itemPath>../../include/ES_Configure.h</itemPath>
-      <itemPath>../../include/HbridgeService.h</itemPath>
-      <itemPath>../../include/Stepper.h</itemPath>
-      <itemPath>../../include/Stepper_DRV8811.h</itemPath>
-      <itemPath>../../include/TemplateSubHSM.h</itemPath>
-      <itemPath>../../include/Drive.h</itemPath>
-      <itemPath>../../include/AutoRobotHSM.h</itemPath>
-      <itemPath>../../include/FindFrontEdgeSubHSM.h</itemPath>
-      <itemPath>../../include/FollowAvoidObjectSubHSM.h</itemPath>
-      <itemPath>../../include/FollowLineSubHSM.h</itemPath>
-      <itemPath>../../include/TemplateEventChecker.h</itemPath>
-      <itemPath>../../include/FindStartSubHSM.h</itemPath>
+      <itemPath>../../include/GYRO_Drive.h</itemPath>
+      <itemPath>../../include/GYRO_TapeService.h</itemPath>
+      <itemPath>../../include/GYRO_HSM.h</itemPath>
+      <itemPath>../../include/GYRO.h</itemPath>
+      <itemPath>../../include/GYRO_EventChecker.h</itemPath>
+      <itemPath>../../ece118-library/include/GYRO.h</itemPath>
+      <itemPath>../../ece118-library/include/roach.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -66,8 +60,13 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <itemPath>../../src/main.c</itemPath>
-      <itemPath>../../src/TapeService.c</itemPath>
+      <logicalFolder name="f1" displayName="GYRO_HSM" projectFiles="true">
+        <itemPath>../../src/GYRO_HSM.c</itemPath>
+        <itemPath>../../src/GYRO_HSM_LocateBeacon.c</itemPath>
+        <itemPath>../../src/GYRO_HSM_FollowTopWall.c</itemPath>
+        <itemPath>../../src/GYRO_HSM_FollowFrontWall.c</itemPath>
+        <itemPath>../../src/GYRO_HSM_AlignFrontWall.c</itemPath>
+      </logicalFolder>
       <itemPath>../../ece118-library/src/AD.c</itemPath>
       <itemPath>../../ece118-library/src/BOARD.c</itemPath>
       <itemPath>../../ece118-library/src/ES_CheckEvents.c</itemPath>
@@ -81,19 +80,12 @@
       <itemPath>../../ece118-library/src/LED.c</itemPath>
       <itemPath>../../ece118-library/src/pwm.c</itemPath>
       <itemPath>../../ece118-library/src/RC_Servo.c</itemPath>
-      <itemPath>../../ece118-library/src/roach.c</itemPath>
       <itemPath>../../ece118-library/src/serial.c</itemPath>
       <itemPath>../../ece118-library/src/timers.c</itemPath>
-      <itemPath>../../src/Drive.c</itemPath>
-      <itemPath>../../src/AutoRobotHSM.c</itemPath>
-      <itemPath>../../src/FindFrontEdgeSubHSM.c</itemPath>
-      <itemPath>../../src/FollowAvoidObjectSubHSM.c</itemPath>
-      <itemPath>../../src/FollowLineSubHSM.c</itemPath>
-      <itemPath>../../src/HbridgeService.c</itemPath>
-      <itemPath>../../src/Stepper.c</itemPath>
-      <itemPath>../../src/TemplateEventChecker.c</itemPath>
-      <itemPath>../../src/TemplateSubHSM.c</itemPath>
-      <itemPath>../../src/FindStartSubHSM.c</itemPath>
+      <itemPath>../../src/GYRO_Drive.c</itemPath>
+      <itemPath>../../src/GYRO_TapeService.c</itemPath>
+      <itemPath>../../src/GYRO_EventChecker.c</itemPath>
+      <itemPath>../../src/GYRO.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
@@ -114,8 +106,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC32</languageToolchain>
-        <languageToolchainVersion>5.10</languageToolchainVersion>
-        <platform>4</platform>
+        <languageToolchainVersion>5.00</languageToolchainVersion>
+        <platform>3</platform>
       </toolsSet>
       <packs>
         <pack name="PIC32MX_DFP" vendor="Microchip" version="1.6.369"/>
