@@ -3,6 +3,8 @@
 
 #include "ES_Configure.h"
 #include "ES_Events.h"
+#include <xc.h>
+#include <stdint.h>
 
 ///////////////////////////
 // HSM Service functions //
