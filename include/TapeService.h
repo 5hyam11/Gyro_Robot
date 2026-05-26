@@ -1,6 +1,8 @@
 #ifndef TAPESERVICE_H
 #define TAPESERVICE_H
 #include "ES_Configure.h"
+#include "IO_Ports.h"
+#include "ES_Events.h"
 
 #define NUMBER_OF_TAPESENSORS 10
 

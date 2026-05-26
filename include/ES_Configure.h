@@ -30,7 +30,7 @@ typedef enum {
     TAPE_ANY,
     TAPE_NONE,
 
-    /* beacon (stubbed inside FirstStartSubHSM for now) */
+    /* beacon (stubbed inside FindStartSubHSM for now) */
     BEACON_FOUND,
     BEACON_LOST,
 
@@ -74,8 +74,8 @@ static const char *EventNames[] __attribute__((unused)) = {
  *   Timer 0: top-level HSM (general use)
  *   Timer 1: TapeService 2ms sample
  *   Timer 2: unused (was beacon)
- *   Timer 3: FirstStart beacon stub
- *   Timer 4: FirstStart backup duration
+ *   Timer 3: FindStart beacon stub
+ *   Timer 4: FindStart backup duration
  *   Timer 5: FindFrontEdge recovery
  *   Timer 6: FindFrontEdge tick (50ms re-check)
  */

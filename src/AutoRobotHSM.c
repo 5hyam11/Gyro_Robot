@@ -1,13 +1,13 @@
 /*
  * File: AutoRobotHSM.c
  *
- * Top-level HSM. Only FirstStart is fully wired for now; everything after
+ * Top-level HSM. Only FindStart is fully wired for now; everything after
  * is stubbed so you can flesh it out.
  *
  *   InitPState
  *      | ES_INIT
  *      v
- *   FirstStart                  (runs FirstStartSubHSM)
+ *   FindStart                  (runs FindStartSubHSM)
  *      | FIND_START_DONE
  *      v
  *   FindFrontEdge ... FindGoal  (stubs)
@@ -17,11 +17,11 @@
 #include "ES_Framework.h"
 #include "BOARD.h"
 #include "AutoRobotHSM.h"
-#include "FirstStartSubHSM.h"
+#include "FindStartSubHSM.h"
 
 typedef enum {
     InitPState,
-    FirstStart,
+    FindStart,
     FindFrontEdge,
     FollowLine,
     FollowAvoidObject,
@@ -32,7 +32,7 @@ typedef enum {
 
 static const char *StateNames[] = {
     "InitPState",
-    "FirstStart",
+    "FindStart",
     "FindFrontEdge",
     "FollowLine",
     "FollowAvoidObject",
@@ -71,15 +71,15 @@ ES_Event RunAutoRobotHSM(ES_Event ThisEvent)
 
     case InitPState:
         if (ThisEvent.EventType == ES_INIT) {
-            InitFirstStartSubHSM();
-            nextState = FirstStart;
+            InitFindStartSubHSM();
+            nextState = FindStart;
             makeTransition = TRUE;
             ThisEvent.EventType = ES_NO_EVENT;
         }
         break;
 
-    case FirstStart:
-        ThisEvent = RunFirstStartSubHSM(ThisEvent);
+    case FindStart:
+        ThisEvent = RunFindStartSubHSM(ThisEvent);
         if (ThisEvent.EventType == FIND_START_DONE) {
             nextState = InISZ;
             makeTransition = TRUE;

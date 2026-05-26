@@ -32,8 +32,13 @@
       <itemPath>../../include/Stepper.h</itemPath>
       <itemPath>../../include/Stepper_DRV8811.h</itemPath>
       <itemPath>../../include/TemplateSubHSM.h</itemPath>
-      <itemPath>../../ece118-library/include/TemplateEventChecker.h</itemPath>
       <itemPath>../../include/Drive.h</itemPath>
+      <itemPath>../../include/AutoRobotHSM.h</itemPath>
+      <itemPath>../../include/FindFrontEdgeSubHSM.h</itemPath>
+      <itemPath>../../include/FollowAvoidObjectSubHSM.h</itemPath>
+      <itemPath>../../include/FollowLineSubHSM.h</itemPath>
+      <itemPath>../../include/TemplateEventChecker.h</itemPath>
+      <itemPath>../../include/FindStartSubHSM.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -79,8 +84,16 @@
       <itemPath>../../ece118-library/src/roach.c</itemPath>
       <itemPath>../../ece118-library/src/serial.c</itemPath>
       <itemPath>../../ece118-library/src/timers.c</itemPath>
-      <itemPath>../../ece118-library/include/TemplateEventChecker.c</itemPath>
       <itemPath>../../src/Drive.c</itemPath>
+      <itemPath>../../src/AutoRobotHSM.c</itemPath>
+      <itemPath>../../src/FindFrontEdgeSubHSM.c</itemPath>
+      <itemPath>../../src/FollowAvoidObjectSubHSM.c</itemPath>
+      <itemPath>../../src/FollowLineSubHSM.c</itemPath>
+      <itemPath>../../src/HbridgeService.c</itemPath>
+      <itemPath>../../src/Stepper.c</itemPath>
+      <itemPath>../../src/TemplateEventChecker.c</itemPath>
+      <itemPath>../../src/TemplateSubHSM.c</itemPath>
+      <itemPath>../../src/FindStartSubHSM.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
@@ -135,7 +148,7 @@
         <makeCustomizationNormalizeHexFile>false</makeCustomizationNormalizeHexFile>
       </makeCustomizationType>
       <C32>
-        <property key="additional-warnings" value="true"/>
+        <property key="additional-warnings" value="false"/>
         <property key="addresss-attribute-use" value="false"/>
         <property key="cast-align" value="false"/>
         <property key="code-model" value="default"/>
