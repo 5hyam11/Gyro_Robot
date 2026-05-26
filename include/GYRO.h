@@ -6,4 +6,6 @@
 #include <GYRO_TapeService.h>
 #include <GYRO_Eventchecker.h>
 
+// #define debug
+
 #endif

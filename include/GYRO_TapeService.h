@@ -2,10 +2,8 @@
 #define GYRO_TAPESERVICE_H
 
 #include <Board.h>
-#include "ES_Configure.h"
-#include "IO_Ports.h"
-#include "ES_Events.h"
 #include <stdint.h>
+#include "ES_Events.h"
 
 #define NUMBER_OF_TAPESENSORS 10
 
