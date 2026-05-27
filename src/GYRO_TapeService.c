@@ -17,11 +17,11 @@
 
 #define TAPE_SAMPLE_TIMER 1
 
-// Set up the 10 sensor pins as inputs
+// Set up the 8 sensor pins as inputs
 static void ConfigurePins(void);
 // Read one sensor's pin right now. Returns 1 if on tape, 0 if not.
 static uint8_t ReadSensorRaw(uint8_t which);
-// Sample all 10 sensors, run them through the debouncer, post events, called
+// Sample all 8 sensors, run them through the debouncer, post events, called
 // every TAPE_SAMPLE_MS milliseconds by a timer.
 static void SampleAllSensors(void);
 
@@ -75,7 +75,6 @@ ES_Event RunTapeService(ES_Event ThisEvent) {
       break;
 
     case ES_TIMEOUT:
-<<<<<<< HEAD
       // Timer expires
       if (ThisEvent.EventParam == TAPE_SAMPLE_TIMER) {
         SampleAllSensors();
@@ -83,28 +82,18 @@ ES_Event RunTapeService(ES_Event ThisEvent) {
         ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_MS);
       }
       break;
-=======
-        if (ThisEvent.EventParam == TAPE_SAMPLE_TIMER) {
-            SampleAllSensors();
-            // reset timers every 2ms
-            ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_MS);
-        }
-        break;
->>>>>>> c771913 (tape_digital)
     default:
       break;
   }
 
   return ReturnEvent;
 }
-
-// returns 1 if sensor `which` is currently on tape, 0 if not.
 uint8_t TapeService_IsOnTape(TapeSensorIndex_t which) {
   if ((uint8_t)which >= NUMBER_OF_TAPESENSORS) return 0;
   return debouncedState[(uint8_t)which];
 }
 
-// Returns a 10-bit bitmask bit N is set if sensor N is on tape.
+// Returns an 8-bit bitmask: bit N is set if sensor N is on tape.
 uint16_t TapeService_GetMask(void) {
   uint16_t mask = 0;
   uint8_t i;
@@ -113,8 +102,6 @@ uint16_t TapeService_GetMask(void) {
   }
   return mask;
 }
-
-// Returns 1 if ANY sensor is currently on tape. 0 if no sensors are on tape.
 uint8_t TapeService_AnyOnTape(void) {
   uint8_t i;
   for (i = 0; i < NUMBER_OF_TAPESENSORS; ++i) {
@@ -124,76 +111,31 @@ uint8_t TapeService_AnyOnTape(void) {
 }
 
 static void ConfigurePins(void) {
-<<<<<<< HEAD
-  PORTV03_TRIS = 1;  // Sensor 0   TAPE_FRONT_LEFT
-  PORTV04_TRIS = 1;  // Sensor 1   TAPE_FRONT
-  PORTV05_TRIS = 1;  // Sensor 2   TAPE_FRONT_RIGHT
-  PORTV06_TRIS = 1;  // Sensor 3   TAPE_LEFT
-  PORTV07_TRIS = 1;  // Sensor 4   TAPE_REAR_LEFT
-  PORTV08_TRIS = 1;  // Sensor 5   TAPE_RIGHT
-  PORTW03_TRIS = 1;  // Sensor 6   TAPE_REAR_RIGHT
-  PORTW04_TRIS = 1;  // Sensor 7   TAPE_REAR
-=======
-    PORTX03_TRIS = 1;   // Sensor 0   TAPE_LEFT_REAR
-    PORTX04_TRIS = 1;   // Sensor 1   TAPE_REAR_MID
-    PORTX05_TRIS = 1;   // Sensor 2   TAPE_RIGHT
-    PORTX06_TRIS = 1;   // Sensor 3   TAPE_RIGHT_REAR
-    PORTZ09_TRIS = 1;   // Sensor 4   TAPE_FRONT_LEFT
-    PORTZ10_TRIS = 1;   // Sensor 5   TAPE_FRONT_MID
-    PORTZ11_TRIS = 1;   // Sensor 6   TAPE_FRONT_RIGHT
-    PORTZ12_TRIS = 1;   // Sensor 7   TAPE_LEFT
->>>>>>> c771913 (tape_digital)
+  PORTX03_TRIS = 1;  // Sensor 0   TAPE_LEFT_REAR
+  PORTX04_TRIS = 1;  // Sensor 1   TAPE_REAR_MID
+  PORTX05_TRIS = 1;  // Sensor 2   TAPE_RIGHT
+  PORTX06_TRIS = 1;  // Sensor 3   TAPE_RIGHT_REAR
+  PORTZ09_TRIS = 1;  // Sensor 4   TAPE_FRONT_LEFT
+  PORTZ10_TRIS = 1;  // Sensor 5   TAPE_FRONT_MID
+  PORTZ11_TRIS = 1;  // Sensor 6   TAPE_FRONT_RIGHT
+  PORTZ12_TRIS = 1;  // Sensor 7   TAPE_LEFT
 }
 
 static uint8_t ReadSensorRaw(uint8_t which) {
-<<<<<<< HEAD
   uint8_t pin = 0;
 
   switch (which) {
-    case 0:
-      pin = (PORTV03_BIT) ? 1 : 0;
-      break;
-    case 1:
-      pin = (PORTV04_BIT) ? 1 : 0;
-      break;
-    case 2:
-      pin = (PORTV05_BIT) ? 1 : 0;
-      break;
-    case 3:
-      pin = (PORTV06_BIT) ? 1 : 0;
-      break;
-    case 4:
-      pin = (PORTV07_BIT) ? 1 : 0;
-      break;
-    case 5:
-      pin = (PORTV08_BIT) ? 1 : 0;
-      break;
-    case 6:
-      pin = (PORTW03_BIT) ? 1 : 0;
-      break;
-    case 7:
-      pin = (PORTW04_BIT) ? 1 : 0;
-      break;
-    default:
-      return 0;
+    case 0: pin = (PORTX03_BIT) ? 1 : 0; break;
+    case 1: pin = (PORTX04_BIT) ? 1 : 0; break;
+    case 2: pin = (PORTX05_BIT) ? 1 : 0; break;
+    case 3: pin = (PORTX06_BIT) ? 1 : 0; break;
+    case 4: pin = (PORTZ09_BIT) ? 1 : 0; break;
+    case 5: pin = (PORTZ10_BIT) ? 1 : 0; break;
+    case 6: pin = (PORTZ11_BIT) ? 1 : 0; break;
+    case 7: pin = (PORTZ12_BIT) ? 1 : 0; break;
+    default: return 0;
   }
 
-=======
-    uint8_t pin = 0;
- 
-    switch (which) {
-        case 0: pin = (PORTX03_BIT) ? 1 : 0; break;
-        case 1: pin = (PORTX04_BIT) ? 1 : 0; break;
-        case 2: pin = (PORTX05_BIT) ? 1 : 0; break;
-        case 3: pin = (PORTX06_BIT) ? 1 : 0; break;
-        case 4: pin = (PORTZ09_BIT) ? 1 : 0; break;
-        case 5: pin = (PORTZ10_BIT) ? 1 : 0; break;
-        case 6: pin = (PORTZ11_BIT) ? 1 : 0; break;
-        case 7: pin = (PORTZ12_BIT) ? 1 : 0; break;
-        default: return 0;  
-    }
- 
->>>>>>> c771913 (tape_digital)
 #if TAPE_ACTIVE_LEVEL == 1
   return pin;  // HIGH pin = on tape
 #else
@@ -212,24 +154,17 @@ static void SampleAllSensors(void) {
 
     // Debouncer step
     if (sample == rawState[i]) {
-      // Same reading as last time increase the streak
       if (streakCount[i] < TAPE_DEBOUNCE_COUNT) {
         streakCount[i]++;
       }
     } else {
-      // Reading flipped the previous streak is broken.
-      // Remember the new raw value and restart counting at 1.
       rawState[i] = sample;
       streakCount[i] = 1;
     }
-
-    // Commit step
     if (streakCount[i] >= TAPE_DEBOUNCE_COUNT &&
         rawState[i] != debouncedState[i]) {
       ES_Event ev;
       debouncedState[i] = rawState[i];
-
-      // Choose event type based on which direction we transitioned.
       ev.EventType = debouncedState[i] ? TAPE_DETECTED : TAPE_LOST;
       ev.EventParam = (uint16_t)i;
       POST_TAPE_EVENT(ev);
