@@ -94,7 +94,7 @@ static const char *EventNames[] __attribute__((unused)) = {
 #define TIMER8_RESP_FUNC TIMER_UNUSED
 #define TIMER9_RESP_FUNC TIMER_UNUSED
 #define TIMER10_RESP_FUNC TIMER_UNUSED
-#define TIMER11_RESP_FUNC TIMER_UNUSED
+#define TIMER11_RESP_FUNC PostHSM
 #define TIMER12_RESP_FUNC TIMER_UNUSED
 #define TIMER13_RESP_FUNC TIMER_UNUSED
 #define TIMER14_RESP_FUNC TIMER_UNUSED
@@ -103,6 +103,7 @@ static const char *EventNames[] __attribute__((unused)) = {
 #define TAPE_SAMPLE_TIMER 1
 #define BEACON_STUB_TIMER 3
 #define GYROS_EYES_TIMER 7
+#define MAIN_TIMER 11
 
 
 /****************************************************************************/

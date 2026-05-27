@@ -43,7 +43,17 @@ ES_Event RunTapeService(ES_Event ThisEvent) {
 }
 
 uint8_t TapeService_IsOnTape(TapeSensorIndex_t which) {
-    return state[(uint8_t) which];
+    switch (which) {
+        case TAPE_FL: return state[0] == TAPE_HIGH;
+        case TAPE_F: return state[1] == TAPE_HIGH;
+        case TAPE_FR: return state[2] == TAPE_HIGH;
+        case TAPE_R: return state[3] == TAPE_HIGH;
+        case TAPE_BR: return state[4] == TAPE_HIGH;
+        case TAPE_B: return state[5] == TAPE_HIGH;
+        case TAPE_BL: return state[6] == TAPE_HIGH;
+        case TAPE_L: return state[7] == TAPE_HIGH;
+    }
+    return 0;
 }
 
 uint8_t TapeService_AnyOnTape(void) {
@@ -65,7 +75,7 @@ static void SampleAllSensors(void) {
 
         if (newState != state[i])
             PostHSM((ES_Event) {
-                newState ? TAPE_DETECTED : TAPE_LOST, i
+                newState == TAPE_HIGH ? TAPE_DETECTED : TAPE_LOST, TapeSensorIndexVals[i]
             });
         state[i] = newState;
     }

@@ -32,192 +32,116 @@
 #include "ES_Framework.h"
 #include "BOARD.h"
 #include "GYRO.h"
-
-#define FC_FWD_SPEED      650
-#define FC_CRAB_SPEED     650
-#define FC_SWING_SPEED    500
-#define FC_SWING_SPIN     400
-
-#define RECOVERY_TIMER      5
-#define RECOVERY_MS       700
-#define TICK_TIMER          6
-#define TICK_MS            50
+#include <ES_Timers.h>
 
 typedef enum {
     InitPSubState,
-    VectorCorrection,
-    AngleLock,
-    Recovery,
-    FCDone,
-} FindFrontEdgeSubHSMState_t;
+    Reverse,
+    Foward,
+    Done
+} SHSM_State_t;
 
 static const char *StateNames[] = {
     "InitPSubState",
-    "VectorCorrection",
-    "AngleLock",
-    "Recovery",
-    "FCDone",
+    "Reverse",
+    "Forward",
+    "Done"
 };
 
-static FindFrontEdgeSubHSMState_t CurrentState = InitPSubState;
-
-static void ReadLMR(uint8_t *L, uint8_t *M, uint8_t *R) {
-    uint8_t l  = TapeService_IsOnTape(0);
-    uint8_t ml = TapeService_IsOnTape(1);
-    uint8_t mr = TapeService_IsOnTape(2);
-    uint8_t r  = TapeService_IsOnTape(3);
-
-    *L = l;
-    *M = (ml || mr) ? 1 : 0;
-    *R = r;
-}
-
+static SHSM_State_t CurrentState = InitPSubState;
 
 uint8_t InitSHSM_AlignFrontWall(void) {
-    ES_Event returnEvent;
     CurrentState = InitPSubState;
-    returnEvent = RunSHSM_AlignFrontWall(INIT_EVENT);
-    if (returnEvent.EventType == ES_NO_EVENT) {
-        return TRUE;
-    }
-    return FALSE;
+    return RunSHSM_AlignFrontWall(INIT_EVENT).EventType == ES_NO_EVENT;
 }
 
 ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
     uint8_t makeTransition = FALSE;
-    FindFrontEdgeSubHSMState_t nextState;
-    uint8_t L, M, R;
+    SHSM_State_t nextState;
+    uint8_t FL, F, FR;
 
     ES_Tattle();
 
     switch (CurrentState) {
-
-    case InitPSubState:
-        if (ThisEvent.EventType == ES_INIT) {
-            nextState = VectorCorrection;
-            makeTransition = TRUE;
-            ThisEvent.EventType = ES_NO_EVENT;
-        }
-        break;
-
-    case VectorCorrection:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY:
-            ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-            Drive_SetMecanum(FC_FWD_SPEED, 0, 0);
+        case InitPSubState:
+            if (ThisEvent.EventType == ES_EXIT) break;
+            printf("E\n");
+            fflush(stdout);
+            TRANSITION_TO(Reverse, ES_NO_EVENT);
             break;
-        case ES_TIMEOUT:
-            if (ThisEvent.EventParam == TICK_TIMER) {
-                ReadLMR(&L, &M, &R);
-
-                if (L && M && R) {
-                    nextState = AngleLock;
-                    makeTransition = TRUE;
+        case Reverse:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    Drive_SetMecanum(-850, 0, 0);
+                    ES_Timer_InitTimer(MAIN_TIMER, 10000);
                     ThisEvent.EventType = ES_NO_EVENT;
-                } else if (!L && !M && !R) {
-                    nextState = Recovery;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                } else if (L && M && !R) {
-                    Drive_SetMecanum(FC_FWD_SPEED,  FC_CRAB_SPEED, 0);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                } else if (!L && M && R) {
-                    Drive_SetMecanum(FC_FWD_SPEED, -FC_CRAB_SPEED, 0);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                } else if (L && !M && !R) {
-                    Drive_SetMecanum(FC_FWD_SPEED / 2,  FC_CRAB_SPEED, 0);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                } else if (!L && !M && R) {
-                    Drive_SetMecanum(FC_FWD_SPEED / 2, -FC_CRAB_SPEED, 0);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                } else {
-                    Drive_SetMecanum(FC_FWD_SPEED, 0, 0);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                }
+                    break;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam != MAIN_TIMER) {
+                        printf("WRONG TIMER EXPIRED!\n");
+                        break;
+                    }
+                    TRANSITION_TO(Foward, ES_NO_EVENT);
+                    break;
+                case ES_EXIT:
+                    Drive_Stop();
+                    break;
             }
             break;
-        case ES_EXIT:
-            ES_Timer_StopTimer(TICK_TIMER);
-            Drive_Stop();
-            break;
-        default:
-            break;
-        }
-        break;
 
-    case AngleLock:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY:
-            ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-            Drive_Stop();
-            break;
-        case ES_TIMEOUT:
-            if (ThisEvent.EventParam == TICK_TIMER) {
-                ReadLMR(&L, &M, &R);
-
-                if (L && M && R) {
-                    nextState = FCDone;
-                    makeTransition = TRUE;
+        case Foward:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    Drive_SetMecanum(850, 0, 0);
+                    break;
+                case TAPE_DETECTED:
+                    ES_Timer_StopTimer(MAIN_TIMER);
+                    switch (ThisEvent.EventParam) {
+                        case TAPE_FL:
+                            printf("FL Detected FR is %d\n", TapeService_IsOnTape(TAPE_FR));
+                            if (TapeService_IsOnTape(TAPE_FR)) {
+                                TRANSITION_TO(Done, ES_NO_EVENT);
+                                break;
+                            }
+                            Drive_SetMecanum(850, 0, -1000);
+                            break;
+                        case TAPE_FR:
+                            printf("FR Detected FL is %d\n", TapeService_IsOnTape(TAPE_FL));
+                            if (TapeService_IsOnTape(TAPE_FL)) {
+                                TRANSITION_TO(Done, ES_NO_EVENT);
+                                break;
+                            }
+                            Drive_SetMecanum(850, 0, 1000);
+                            break;
+                    }
                     ThisEvent.EventType = ES_NO_EVENT;
-                } else if (!M) {
-                    nextState = VectorCorrection;
-                    makeTransition = TRUE;
+                    break;
+                case TAPE_LOST:
+                    switch (ThisEvent.EventParam) {
+                        case TAPE_FL:
+                        case TAPE_FR:
+                            Drive_SetMecanum(-850, 0, 0);
+                            ES_Timer_InitTimer(MAIN_TIMER, 5000);
+                            break;
+                    }
+                    break;
                     ThisEvent.EventType = ES_NO_EVENT;
-                } else if (L && !R) {
-                    Drive_SetMecanum(FC_SWING_SPEED, 0, -FC_SWING_SPIN);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                } else if (!L && R) {
-                    Drive_SetMecanum(FC_SWING_SPEED, 0,  FC_SWING_SPIN);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                } else {
-                    Drive_SetMecanum(FC_SWING_SPEED, 0, 0);
-                    ES_Timer_InitTimer(TICK_TIMER, TICK_MS);
-                }
+                case ES_TIMEOUT:
+                    Drive_SetMecanum(850, 0, 0);
+                    break;
+                case ES_EXIT:
+                    Drive_Stop();
+                    break;
             }
             break;
-        case ES_EXIT:
-            ES_Timer_StopTimer(TICK_TIMER);
-            Drive_Stop();
-            break;
-        default:
-            break;
-        }
-        break;
 
-    case Recovery:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY:
-            ES_Timer_InitTimer(RECOVERY_TIMER, RECOVERY_MS);
-            Drive_SetMecanum(-FC_FWD_SPEED, 0, 0);
-            break;
-        case ES_TIMEOUT:
-            if (ThisEvent.EventParam == RECOVERY_TIMER) {
-                nextState = VectorCorrection;
-                makeTransition = TRUE;
-                ThisEvent.EventType = ES_NO_EVENT;
-            }
-            break;
-        case ES_EXIT:
-            ES_Timer_StopTimer(RECOVERY_TIMER);
-            Drive_Stop();
-            break;
-        default:
-            break;
-        }
-        break;
-
-    case FCDone:
-        if (ThisEvent.EventType == ES_ENTRY) {
-            ThisEvent.EventType  = FRONT_CORRECTION_DONE;
-            ThisEvent.EventParam = 0;
-        }
-        break;
-
-    default:
-        break;
+        case Done:
+            if (ThisEvent.EventType == ES_ENTRY)
+                ThisEvent.EventType = ALIGN_FRONT_WALL_DONE;
     }
 
     if (makeTransition == TRUE) {
+        ES_Timer_StopTimer(MAIN_TIMER);
         RunSHSM_AlignFrontWall(EXIT_EVENT);
         CurrentState = nextState;
         RunSHSM_AlignFrontWall(ENTRY_EVENT);

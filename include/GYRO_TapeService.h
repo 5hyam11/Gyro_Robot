@@ -8,15 +8,17 @@
 #include "GYRO.h"
 
 typedef enum {
-    TAPE_FL = PIN3,
-    TAPE_F = PIN4,
-    TAPE_FR = PIN5,
+    TAPE_BL = PIN3,
+    TAPE_B = PIN4,
+    TAPE_BR = PIN5,
     TAPE_R = PIN6,
-    TAPE_BR = PIN8,
-    TAPE_B = PIN10,
-    TAPE_BL = PIN11,
+    TAPE_FR = PIN8,
+    TAPE_F = PIN10,
+    TAPE_FL = PIN11,
     TAPE_L = PIN12
 } TapeSensorIndex_t;
+
+#define TAPE_HIGH 0
 
 static const TapeSensorIndex_t TapeSensorIndexVals[] = {TAPE_FL, TAPE_F, TAPE_FR, TAPE_R, TAPE_BR, TAPE_B, TAPE_BL, TAPE_L};
 

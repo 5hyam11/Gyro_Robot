@@ -65,69 +65,30 @@ ES_Event RunHSM(ES_Event ThisEvent) {
     switch (CurrentState) {
 
         case InitPState:
-            if (ThisEvent.EventType == ES_INIT)
+            if (ThisEvent.EventType == ES_INIT) {
                 TRANSITION_TO(LocateBeacon, ES_NO_EVENT);
+            }
             break;
 
         case LocateBeacon:
             ThisEvent = RunSHSM_LocateBeacon(ThisEvent);
+            
             switch (ThisEvent.EventType) {
-                case ES_ENTRY:
-                    break;
                 case LOCATE_BEACON_DONE:
+                    printf("Transitioning to AlignFrontWall!\n");
+                    fflush(stdout);
+
                     TRANSITION_TO(AlignFrontWall, ES_NO_EVENT);
                     break;
             }
             break;
 
         case AlignFrontWall:
+            ThisEvent = RunSHSM_AlignFrontWall(ThisEvent);
+
             switch (ThisEvent.EventType) {
-                case ES_ENTRY: break;
-                case ES_EXIT: break;
                 default: break;
             }
-            break;
-
-        case FollowLine:
-            switch (ThisEvent.EventType) {
-                case ES_ENTRY: break;
-                case ES_EXIT: break;
-                default: break;
-            }
-            break;
-
-        case FollowAvoidObject:
-            switch (ThisEvent.EventType) {
-                case ES_ENTRY: break;
-                case ES_EXIT: break;
-                default: break;
-            }
-            break;
-
-        case FindBackEdge:
-            switch (ThisEvent.EventType) {
-                case ES_ENTRY: break;
-                case ES_EXIT: break;
-                default: break;
-            }
-            break;
-
-        case FindGoal:
-            switch (ThisEvent.EventType) {
-                case ES_ENTRY: break;
-                case ES_EXIT: break;
-                default: break;
-            }
-            break;
-
-        case InISZ:
-            switch (ThisEvent.EventType) {
-                case ES_ENTRY: break;
-                default: break;
-            }
-            break;
-
-        default:
             break;
     }
 
