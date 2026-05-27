@@ -2,8 +2,7 @@
 #define GYRO_TAPESERVICE_H
 
 #include <Board.h>
-#include "ES_Configure.h"
-#include "IO_Ports.h"
+#include <stdint.h>
 #include "ES_Events.h"
 
 #define NUMBER_OF_TAPESENSORS 10
@@ -14,9 +13,9 @@ typedef enum {
     TAPE_FRONT = 1,
     TAPE_FRONT_RIGHT = 2,
     TAPE_LEFT = 4,
-    TAPE_LEFT_REAR = 5,
+    TAPE_REAR_LEFT = 5,
     TAPE_RIGHT = 6,
-    TAPE_RIGHT_REAR = 7,
+    TAPE_REAR_RIGHT = 7,
     TAPE_REAR = 8,
 } TapeSensorIndex_t;
 

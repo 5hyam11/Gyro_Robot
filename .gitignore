@@ -14,26 +14,23 @@
 *.sdb
 *.obj.dmp
 html/
-nbproject/private/
-nbproject/Package-*.bash
-nbproject/Makefile-*
-build/
-nbbuild/
-dist/
-nbdist/
-nbactions.xml
-nb-configuration.xml
-funclist
-disassembly/
-*.map
 
-# --- General Exclusions ---
-*.class
-*.log
-*.bak
-*.swp
-.DS_Store
-Thumbs.db
+# MPLAB X IDE (Netbeans) specific
+**/*.X/~*.*
+**/*.X/build/
+**/*.X/debug/
+**/*.X/dist/
+**/*.X/disassembly/
+**/*.X/.generated_files/
+**/*.X/nbproject/private/
+**/*.X/nbproject/*.mk
+**/*.X/nbproject/*.bash
+**/*.X/nbproject/Makefile-genesis.properties
+**/*.X/queuelogs/
+
+# MCC specific
+**/*.X/*mc3.bak*
+**/*.X/*.bak*/
 
 # --- C / Embedded ---
 a.out
@@ -54,3 +51,16 @@ projects/stepper_part5.X/nbproject/Makefile-default.mk
 /projects/template.X/build/
 /projects/template.X/dist/
 >>>>>>> motor_service
+
+.generated_files/
+build/
+dist/
+nbproject/
+Makefile*
+Package-*
+private/
+_build/
+!cmake/**/user.cmake
+cmake/**/.generated/*
+cmake/**/CMake*
+out/.DS_Store

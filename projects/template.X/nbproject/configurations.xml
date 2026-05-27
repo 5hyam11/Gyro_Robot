@@ -32,7 +32,7 @@
       <itemPath>../../include/GYRO.h</itemPath>
       <itemPath>../../include/GYRO_EventChecker.h</itemPath>
       <itemPath>../../ece118-library/include/roach.h</itemPath>
-      <itemPath>../../include/GYRO_EyesService.h</itemPath>
+      <itemPath>../../include/GYRO_SHSM_FollowTopWall.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -63,9 +63,9 @@
       <logicalFolder name="f1" displayName="GYRO_HSM" projectFiles="true">
         <itemPath>../../src/GYRO_HSM.c</itemPath>
         <itemPath>../../src/GYRO_HSM_LocateBeacon.c</itemPath>
-        <itemPath>../../src/GYRO_HSM_FollowTopWall.c</itemPath>
         <itemPath>../../src/GYRO_HSM_FollowFrontWall.c</itemPath>
         <itemPath>../../src/GYRO_HSM_AlignFrontWall.c</itemPath>
+        <itemPath>../../src/GYRO_SHSM_FollowTopWall.c</itemPath>
       </logicalFolder>
       <itemPath>../../ece118-library/src/AD.c</itemPath>
       <itemPath>../../ece118-library/src/BOARD.c</itemPath>
@@ -107,8 +107,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC32</languageToolchain>
-        <languageToolchainVersion>5.00</languageToolchainVersion>
-        <platform>3</platform>
+        <languageToolchainVersion>5.10</languageToolchainVersion>
+        <platform>4</platform>
       </toolsSet>
       <packs>
         <pack name="PIC32MX_DFP" vendor="Microchip" version="1.6.369"/>

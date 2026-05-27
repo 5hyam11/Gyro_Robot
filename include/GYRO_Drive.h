@@ -2,6 +2,8 @@
 #define GYRO_Drive_H
 
 #include "ES_Configure.h"
+#include <stdint.h>
+#include <xc.h>
 
 #define DRIVE_MAX_SPEED 1000
 

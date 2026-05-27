@@ -7,4 +7,6 @@
 #include <GYRO_Eventchecker.h>
 #include <GYRO_EyesService.h>
 
+// #define debug
+
 #endif

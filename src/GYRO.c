@@ -1,8 +1,6 @@
-/*
- * File: main.c
- */
-
 #include <xc.h>
+#include "BOARD.h"
+#include "IO_Ports.h"
 #include <stdio.h>
 #include "BOARD.h"
 #include "ES_Configure.h"
@@ -33,4 +31,6 @@ int main(void) {
     
     printf("DONE");
     return 0;
+
 }
+

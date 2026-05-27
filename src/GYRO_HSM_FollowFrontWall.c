@@ -21,7 +21,7 @@ static const char *StateNames[] = {
 
 static FollowLineSubHSMState_t CurrentState = InitPSubState;
 
-uint8_t InitSHSM_FollowTopWall(void) {
+uint8_t InitSHSMFollowFrontWall(void) {
     ES_Event returnEvent;
     CurrentState = InitPSubState;
     returnEvent = RunSHSM_FollowTopWall(INIT_EVENT);
@@ -31,7 +31,7 @@ uint8_t InitSHSM_FollowTopWall(void) {
     return FALSE;
 }
 
-ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
+ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent) {
     uint8_t makeTransition = FALSE;
     FollowLineSubHSMState_t nextState;
 
