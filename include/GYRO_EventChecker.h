@@ -3,6 +3,10 @@
 
 #include <stdint.h>
 
+
+
 uint8_t SampleBeaconSensors(void);
+uint8_t CheckTapeSensors(void);
+
 
 #endif

@@ -75,6 +75,7 @@ ES_Event RunTapeService(ES_Event ThisEvent) {
       break;
 
     case ES_TIMEOUT:
+<<<<<<< HEAD
       // Timer expires
       if (ThisEvent.EventParam == TAPE_SAMPLE_TIMER) {
         SampleAllSensors();
@@ -82,6 +83,14 @@ ES_Event RunTapeService(ES_Event ThisEvent) {
         ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_MS);
       }
       break;
+=======
+        if (ThisEvent.EventParam == TAPE_SAMPLE_TIMER) {
+            SampleAllSensors();
+            // reset timers every 2ms
+            ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_MS);
+        }
+        break;
+>>>>>>> c771913 (tape_digital)
     default:
       break;
   }
@@ -115,6 +124,7 @@ uint8_t TapeService_AnyOnTape(void) {
 }
 
 static void ConfigurePins(void) {
+<<<<<<< HEAD
   PORTV03_TRIS = 1;  // Sensor 0   TAPE_FRONT_LEFT
   PORTV04_TRIS = 1;  // Sensor 1   TAPE_FRONT
   PORTV05_TRIS = 1;  // Sensor 2   TAPE_FRONT_RIGHT
@@ -123,9 +133,20 @@ static void ConfigurePins(void) {
   PORTV08_TRIS = 1;  // Sensor 5   TAPE_RIGHT
   PORTW03_TRIS = 1;  // Sensor 6   TAPE_REAR_RIGHT
   PORTW04_TRIS = 1;  // Sensor 7   TAPE_REAR
+=======
+    PORTX03_TRIS = 1;   // Sensor 0   TAPE_LEFT_REAR
+    PORTX04_TRIS = 1;   // Sensor 1   TAPE_REAR_MID
+    PORTX05_TRIS = 1;   // Sensor 2   TAPE_RIGHT
+    PORTX06_TRIS = 1;   // Sensor 3   TAPE_RIGHT_REAR
+    PORTZ09_TRIS = 1;   // Sensor 4   TAPE_FRONT_LEFT
+    PORTZ10_TRIS = 1;   // Sensor 5   TAPE_FRONT_MID
+    PORTZ11_TRIS = 1;   // Sensor 6   TAPE_FRONT_RIGHT
+    PORTZ12_TRIS = 1;   // Sensor 7   TAPE_LEFT
+>>>>>>> c771913 (tape_digital)
 }
 
 static uint8_t ReadSensorRaw(uint8_t which) {
+<<<<<<< HEAD
   uint8_t pin = 0;
 
   switch (which) {
@@ -157,6 +178,22 @@ static uint8_t ReadSensorRaw(uint8_t which) {
       return 0;
   }
 
+=======
+    uint8_t pin = 0;
+ 
+    switch (which) {
+        case 0: pin = (PORTX03_BIT) ? 1 : 0; break;
+        case 1: pin = (PORTX04_BIT) ? 1 : 0; break;
+        case 2: pin = (PORTX05_BIT) ? 1 : 0; break;
+        case 3: pin = (PORTX06_BIT) ? 1 : 0; break;
+        case 4: pin = (PORTZ09_BIT) ? 1 : 0; break;
+        case 5: pin = (PORTZ10_BIT) ? 1 : 0; break;
+        case 6: pin = (PORTZ11_BIT) ? 1 : 0; break;
+        case 7: pin = (PORTZ12_BIT) ? 1 : 0; break;
+        default: return 0;  
+    }
+ 
+>>>>>>> c771913 (tape_digital)
 #if TAPE_ACTIVE_LEVEL == 1
   return pin;  // HIGH pin = on tape
 #else
