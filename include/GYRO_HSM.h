@@ -6,13 +6,6 @@
 #include <xc.h>
 #include <stdint.h>
 
-#define TRANSITION_TO(targetState, eventType) \
-    do { \
-        nextState = (targetState); \
-        makeTransition = TRUE; \
-        ThisEvent.EventType = (eventType); \
-    } while(0)
-
 
 ///////////////////////////
 // HSM Service functions //

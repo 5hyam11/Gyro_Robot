@@ -5,179 +5,78 @@
 #include "ES_Framework.h"
 #include "GYRO.h"
 #include "IO_Ports.h"
-#ifdef debug
 #include <stdio.h>
-#endif
 
-#define POST_TAPE_EVENT(ev) PostTapeService(ev)
+#define NUMBER_OF_TAPESENSORS 8
+#define TAPE_SAMPLE_PERIOD 20
 
-#define TAPE_SAMPLE_MS 2
-#define TAPE_DEBOUNCE_COUNT 3
-#define TAPE_ACTIVE_LEVEL 1
-
-#define TAPE_SAMPLE_TIMER 1
-
-// Set up the 8 sensor pins as inputs
-static void ConfigurePins(void);
-// Read one sensor's pin right now. Returns 1 if on tape, 0 if not.
-static uint8_t ReadSensorRaw(uint8_t which);
-// Sample all 8 sensors, run them through the debouncer, post events, called
-// every TAPE_SAMPLE_MS milliseconds by a timer.
-static void SampleAllSensors(void);
-
-// The ES_Framework assigns each service a priority number.
 static uint8_t MyPriority;
 
-// rawState[i] = the most recent raw sample of sensor i (1 = on tape).
-static uint8_t rawState[NUMBER_OF_TAPESENSORS];
-
-// TAPE_DEBOUNCE_COUNT we trust the reading enough to commit it.
-static uint8_t streakCount[NUMBER_OF_TAPESENSORS];
-
-static uint8_t debouncedState[NUMBER_OF_TAPESENSORS];
+static uint8_t state[NUMBER_OF_TAPESENSORS];
 
 uint8_t InitTapeService(uint8_t Priority) {
-  ES_Event ThisEvent;
-  uint8_t i;
+    MyPriority = Priority;
 
-  MyPriority = Priority;
+    IO_PortsSetPortInputs(PORTX, PIN3 | PIN4 | PIN5 | PIN6 | PIN8 | PIN10 | PIN11 | PIN12);
 
-  ConfigurePins();
+    for (uint8_t i = 0; i < NUMBER_OF_TAPESENSORS; i++) state[i] = ReadSensorRaw(i);
 
-  // Seed the debounce arrays with the current reading of each sensor.
-  for (i = 0; i < NUMBER_OF_TAPESENSORS; ++i) {
-    uint8_t s = ReadSensorRaw(i);
-    rawState[i] = s;
-    debouncedState[i] = s;
-    streakCount[i] = TAPE_DEBOUNCE_COUNT;
-  }
+    ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_PERIOD);
 
-  ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_MS);
-  ThisEvent.EventType = ES_INIT;
-
-  if (ES_PostToService(MyPriority, ThisEvent) == TRUE) {
-    return TRUE;
-  } else {
-    return FALSE;
-  }
+    return ES_PostToService(MyPriority, EVENT_INIT);
 }
 
 uint8_t PostTapeService(ES_Event ThisEvent) {
-  return ES_PostToService(MyPriority, ThisEvent);
+    return ES_PostToService(MyPriority, ThisEvent);
 }
 
 ES_Event RunTapeService(ES_Event ThisEvent) {
-  ES_Event ReturnEvent;
-  ReturnEvent.EventType = ES_NO_EVENT;  // no event
+    if (ThisEvent.EventType != ES_TIMEOUT || ThisEvent.EventParam != TAPE_SAMPLE_TIMER)
+        return EVENT_NO_EVENT;
 
-  switch (ThisEvent.EventType) {
-    case ES_INIT:
-      break;
+    ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_PERIOD);
+    SampleAllSensors();
 
-    case ES_TIMEOUT:
-      // Timer expires
-      if (ThisEvent.EventParam == TAPE_SAMPLE_TIMER) {
-        SampleAllSensors();
-        // reset timers every 2ms
-        ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_MS);
-      }
-      break;
-    default:
-      break;
-  }
-
-  return ReturnEvent;
+    return EVENT_NO_EVENT;
 }
+
 uint8_t TapeService_IsOnTape(TapeSensorIndex_t which) {
-  if ((uint8_t)which >= NUMBER_OF_TAPESENSORS) return 0;
-  return debouncedState[(uint8_t)which];
+    return state[(uint8_t) which];
 }
 
-// Returns an 8-bit bitmask: bit N is set if sensor N is on tape.
-uint16_t TapeService_GetMask(void) {
-  uint16_t mask = 0;
-  uint8_t i;
-  for (i = 0; i < NUMBER_OF_TAPESENSORS; ++i) {
-    if (debouncedState[i]) mask |= (1u << i);
-  }
-  return mask;
-}
 uint8_t TapeService_AnyOnTape(void) {
-  uint8_t i;
-  for (i = 0; i < NUMBER_OF_TAPESENSORS; ++i) {
-    if (debouncedState[i]) return 1;
-  }
-  return 0;
+    uint8_t i;
+    for (i = 0; i < NUMBER_OF_TAPESENSORS; ++i) {
+        if (state[i]) return 1;
+    }
+    return 0;
 }
 
-static void ConfigurePins(void) {
-  PORTX03_TRIS = 1;  // Sensor 0   TAPE_LEFT_REAR
-  PORTX04_TRIS = 1;  // Sensor 1   TAPE_REAR_MID
-  PORTX05_TRIS = 1;  // Sensor 2   TAPE_RIGHT
-  PORTX06_TRIS = 1;  // Sensor 3   TAPE_RIGHT_REAR
-  PORTZ09_TRIS = 1;  // Sensor 4   TAPE_FRONT_LEFT
-  PORTZ10_TRIS = 1;  // Sensor 5   TAPE_FRONT_MID
-  PORTZ11_TRIS = 1;  // Sensor 6   TAPE_FRONT_RIGHT
-  PORTZ12_TRIS = 1;  // Sensor 7   TAPE_LEFT
-}
-
-static uint8_t ReadSensorRaw(uint8_t which) {
-  uint8_t pin = 0;
-
-  switch (which) {
-    case 0: pin = (PORTX03_BIT) ? 1 : 0; break;
-    case 1: pin = (PORTX04_BIT) ? 1 : 0; break;
-    case 2: pin = (PORTX05_BIT) ? 1 : 0; break;
-    case 3: pin = (PORTX06_BIT) ? 1 : 0; break;
-    case 4: pin = (PORTZ09_BIT) ? 1 : 0; break;
-    case 5: pin = (PORTZ10_BIT) ? 1 : 0; break;
-    case 6: pin = (PORTZ11_BIT) ? 1 : 0; break;
-    case 7: pin = (PORTZ12_BIT) ? 1 : 0; break;
-    default: return 0;
-  }
-
-#if TAPE_ACTIVE_LEVEL == 1
-  return pin;  // HIGH pin = on tape
-#else
-  return pin ? 0 : 1;  // LOW pin = on tape
-#endif
+static uint8_t ReadSensorRaw(TapeSensorIndex_t which) {
+    switch (which) {
+        case TAPE_BL: return PORTX03_BIT;
+        case TAPE_B: return PORTX04_BIT;
+        case TAPE_BR: return PORTX05_BIT;
+        case TAPE_R: return PORTX06_BIT;
+        case TAPE_FR: return PORTX08_BIT;
+        case TAPE_F: return PORTX10_BIT;
+        case TAPE_FL: return PORTX11_BIT;
+        case TAPE_L: return PORTX12_BIT;
+    }
 }
 
 static void SampleAllSensors(void) {
-  static uint8_t anyOnTapePrev = 0;
+    for (uint16_t i = 0; i < NUMBER_OF_TAPESENSORS; i++) {
+        uint8_t newState = ReadSensorRaw(i);
+        printf("%d ", newState);
 
-  uint8_t anyOnTapeNow = 0;
-  uint8_t i;
+        if (newState != state[i])
+            PostHSM((ES_Event) {
+                state[i] ? TAPE_DETECTED : TAPE_LOST, i
+            });
+        state[i] = newState;
+    }
 
-  for (i = 0; i < NUMBER_OF_TAPESENSORS; ++i) {
-    uint8_t sample = ReadSensorRaw(i);
-
-    // Debouncer step
-    if (sample == rawState[i]) {
-      if (streakCount[i] < TAPE_DEBOUNCE_COUNT) {
-        streakCount[i]++;
-      }
-    } else {
-      rawState[i] = sample;
-      streakCount[i] = 1;
-    }
-    if (streakCount[i] >= TAPE_DEBOUNCE_COUNT &&
-        rawState[i] != debouncedState[i]) {
-      ES_Event ev;
-      debouncedState[i] = rawState[i];
-      ev.EventType = debouncedState[i] ? TAPE_DETECTED : TAPE_LOST;
-      ev.EventParam = (uint16_t)i;
-      POST_TAPE_EVENT(ev);
-    }
-    if (debouncedState[i]) {
-      anyOnTapeNow = 1;
-    }
-  }
-  if (anyOnTapeNow != anyOnTapePrev) {
-    ES_Event ev;
-    ev.EventType = anyOnTapeNow ? TAPE_ANY : TAPE_NONE;
-    ev.EventParam = TapeService_GetMask();
-    POST_TAPE_EVENT(ev);
-    anyOnTapePrev = anyOnTapeNow;
-  }
+    printf("\n");
+    fflush(stdout);
 }

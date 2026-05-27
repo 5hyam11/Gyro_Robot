@@ -70,7 +70,7 @@ static const char *EventNames[] __attribute__((unused)) = {
 
 /****************************************************************************/
 #define EVENT_CHECK_HEADER <GYRO.h>
-#define EVENT_CHECK_LIST   SampleBeaconSensors
+#define EVENT_CHECK_LIST
 
 /****************************************************************************/
 /* Timer wiring
@@ -107,7 +107,7 @@ static const char *EventNames[] __attribute__((unused)) = {
 
 /****************************************************************************/
 #define MAX_NUM_SERVICES 8
-#define NUM_SERVICES 4
+#define NUM_SERVICES 3
 
 /* slot 0 - keyboard, lowest priority */
 #define SERV_0_HEADER "ES_KeyboardInput.h"

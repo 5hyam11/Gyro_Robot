@@ -19,11 +19,9 @@ uint8_t InitGyrosEyes(uint8_t Priority) {
     ES_Timer_InitTimer(GYROS_EYES_TIMER, 1);
     ThisEvent.EventType = ES_INIT;
     
-    
     if (ERROR == AD_AddPins(AD_PORTV3 | AD_PORTV4 | AD_PORTV5 | AD_PORTV6)) {
         printf("Failed to allocate AD pins for Gyro's Eyes\n");
     }
-
 
     return ES_PostToService(MyPriority, ThisEvent);
 }
