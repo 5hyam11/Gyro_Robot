@@ -4,22 +4,24 @@
 #include "BOARD.h"
 #include "ES_Framework.h"
 #include "GYRO.h"
-#include "IO_Ports.h"
 #include <stdio.h>
 
 #define NUMBER_OF_TAPESENSORS 8
 #define TAPE_SAMPLE_PERIOD 20
+//#define DEBUG_TAPE_SENSORS
 
 static uint8_t MyPriority;
 
 static uint8_t state[NUMBER_OF_TAPESENSORS];
+static uint16_t tapeBitsMask = TAPE_FL | TAPE_F | TAPE_FR | TAPE_R | TAPE_BR | TAPE_B | TAPE_BL | TAPE_L;
 
 uint8_t InitTapeService(uint8_t Priority) {
     MyPriority = Priority;
 
-    IO_PortsSetPortInputs(PORTX, PIN3 | PIN4 | PIN5 | PIN6 | PIN8 | PIN10 | PIN11 | PIN12);
+    IO_PortsSetPortInputs(PORTX, tapeBitsMask);
 
-    for (uint8_t i = 0; i < NUMBER_OF_TAPESENSORS; i++) state[i] = ReadSensorRaw(i);
+    uint16_t sensorBits = IO_PortsReadPort(PORTX) & tapeBitsMask;
+    for (uint8_t i = 0; i < NUMBER_OF_TAPESENSORS; i++) state[i] = sensorBits & TapeSensorIndexVals[i] ? 1 : 0;
 
     ES_Timer_InitTimer(TAPE_SAMPLE_TIMER, TAPE_SAMPLE_PERIOD);
 
@@ -52,31 +54,24 @@ uint8_t TapeService_AnyOnTape(void) {
     return 0;
 }
 
-static uint8_t ReadSensorRaw(TapeSensorIndex_t which) {
-    switch (which) {
-        case TAPE_BL: return PORTX03_BIT;
-        case TAPE_B: return PORTX04_BIT;
-        case TAPE_BR: return PORTX05_BIT;
-        case TAPE_R: return PORTX06_BIT;
-        case TAPE_FR: return PORTX08_BIT;
-        case TAPE_F: return PORTX10_BIT;
-        case TAPE_FL: return PORTX11_BIT;
-        case TAPE_L: return PORTX12_BIT;
-    }
-}
-
 static void SampleAllSensors(void) {
+    uint16_t sensorBits = IO_PortsReadPort(PORTX) & tapeBitsMask;
     for (uint16_t i = 0; i < NUMBER_OF_TAPESENSORS; i++) {
-        uint8_t newState = ReadSensorRaw(i);
+        uint8_t newState = sensorBits & TapeSensorIndexVals[i] ? 1 : 0;
+        
+#ifdef DEBUG_TAPE_SENSORS
         printf("%d ", newState);
+#endif
 
         if (newState != state[i])
             PostHSM((ES_Event) {
-                state[i] ? TAPE_DETECTED : TAPE_LOST, i
+                newState ? TAPE_DETECTED : TAPE_LOST, i
             });
         state[i] = newState;
     }
 
+#ifdef DEBUG_TAPE_SENSORS
     printf("\n");
     fflush(stdout);
+#endif
 }

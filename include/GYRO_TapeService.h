@@ -4,11 +4,21 @@
 #include <ES_Configure.h>
 #include <stdint.h>
 #include "ES_Framework.h"
+#include "IO_Ports.h"
 #include "GYRO.h"
 
 typedef enum {
-    TAPE_FL, TAPE_F, TAPE_FR, TAPE_R, TAPE_BR, TAPE_B, TAPE_BL, TAPE_L 
+    TAPE_FL = PIN3,
+    TAPE_F = PIN4,
+    TAPE_FR = PIN5,
+    TAPE_R = PIN6,
+    TAPE_BR = PIN8,
+    TAPE_B = PIN10,
+    TAPE_BL = PIN11,
+    TAPE_L = PIN12
 } TapeSensorIndex_t;
+
+static const TapeSensorIndex_t TapeSensorIndexVals[] = {TAPE_FL, TAPE_F, TAPE_FR, TAPE_R, TAPE_BR, TAPE_B, TAPE_BL, TAPE_L};
 
 uint8_t InitTapeService(uint8_t Priority);
 
@@ -19,8 +29,6 @@ ES_Event RunTapeService(ES_Event ThisEvent);
 uint8_t TapeService_IsOnTape(TapeSensorIndex_t which);
 
 uint8_t TapeService_AnyOnTape(void);
-
-static uint8_t ReadSensorRaw(TapeSensorIndex_t which);
 
 static void SampleAllSensors(void);
 
