@@ -8,6 +8,7 @@
 #define USE_TATTLETALE
 
 /****************************************************************************/
+
 /* Event types */
 typedef enum {
     ES_NO_EVENT,
@@ -31,11 +32,12 @@ typedef enum {
     TAPE_NONE,
 
     /* beacon (stubbed inside FindStartSubHSM for now) */
-    BEACON_FOUND,
+    BEACON_CROSSED,
     BEACON_LOST,
 
     /* HSM completion events */
-    FIND_START_DONE,
+    LOCATE_BEACON_DONE,
+    ALIGN_FRONT_WALL_DONE,
     FRONT_CORRECTION_DONE,
 
     NUMBEROFEVENTS,
@@ -60,13 +62,14 @@ static const char *EventNames[] __attribute__((unused)) = {
     "TAPE_NONE",
     "BEACON_FOUND",
     "BEACON_LOST",
-    "FIND_START_DONE",
+    "LOCATE_BEACON_DONE",
+    "ALIGN_FRONT_WALL_DONE",
     "FRONT_CORRECTION_DONE",
     "NUMBEROFEVENTS",
 };
 
 /****************************************************************************/
-#define EVENT_CHECK_HEADER <GYRO_EventChecker.h>
+#define EVENT_CHECK_HEADER <GYRO.h>
 #define EVENT_CHECK_LIST   SampleBeaconSensors
 
 /****************************************************************************/
@@ -87,7 +90,7 @@ static const char *EventNames[] __attribute__((unused)) = {
 #define TIMER4_RESP_FUNC PostHSM
 #define TIMER5_RESP_FUNC PostHSM
 #define TIMER6_RESP_FUNC PostHSM
-#define TIMER7_RESP_FUNC TIMER_UNUSED
+#define TIMER7_RESP_FUNC PostGyrosEyes
 #define TIMER8_RESP_FUNC TIMER_UNUSED
 #define TIMER9_RESP_FUNC TIMER_UNUSED
 #define TIMER10_RESP_FUNC TIMER_UNUSED
@@ -98,10 +101,13 @@ static const char *EventNames[] __attribute__((unused)) = {
 #define TIMER15_RESP_FUNC TIMER_UNUSED
 
 #define TAPE_SAMPLE_TIMER 1
+#define BEACON_STUB_TIMER 3
+#define GYROS_EYES_TIMER 7
+
 
 /****************************************************************************/
 #define MAX_NUM_SERVICES 8
-#define NUM_SERVICES 3
+#define NUM_SERVICES 4
 
 /* slot 0 - keyboard, lowest priority */
 #define SERV_0_HEADER "ES_KeyboardInput.h"
@@ -126,9 +132,9 @@ static const char *EventNames[] __attribute__((unused)) = {
 #endif
 
 #if NUM_SERVICES > 3
-#define SERV_3_HEADER "TestService.h"
-#define SERV_3_INIT TestServiceInit
-#define SERV_3_RUN TestServiceRun
+#define SERV_3_HEADER "GYRO_EyesService.h"
+#define SERV_3_INIT InitGyrosEyes
+#define SERV_3_RUN RunGyrosEyes
 #define SERV_3_QUEUE_SIZE 3
 #endif
 #if NUM_SERVICES > 4

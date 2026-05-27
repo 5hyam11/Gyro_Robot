@@ -4,6 +4,14 @@
 #include "ES_Configure.h"
 #include "ES_Events.h"
 
+#define TRANSITION_TO(targetState, eventType) \
+    do { \
+        nextState = (targetState); \
+        makeTransition = TRUE; \
+        ThisEvent.EventType = (eventType); \
+    } while(0)
+
+
 ///////////////////////////
 // HSM Service functions //
 ///////////////////////////

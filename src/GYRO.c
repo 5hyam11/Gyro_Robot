@@ -18,7 +18,9 @@ int main(void) {
         printf("FATAL: Drive_Init failed\r\n");
         while (1) ;
     }
-    Drive_Stop();
+    
+
+    
     printf("Drive: OK\r\n");
 
     if (ES_Initialize() != Success) {
@@ -28,5 +30,7 @@ int main(void) {
     printf("Framework: OK. Running...\r\n");
 
     ES_Run();   /* never returns */
+    
+    printf("DONE");
     return 0;
 }

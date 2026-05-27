@@ -9,14 +9,14 @@
 
 #include "BOARD.h"
 #include "GYRO.h"
-#include "ES_Configure.h"
+#include <ES_Configure.h>
 #include "ES_Framework.h"
+#include <stdio.h>
 
 // Speed and Timing Constants
-#define SPIN_SPEED 700
-#define BACK_SPEED 700
+#define SPIN_SPEED 1000
+#define BACK_SPEED 1000
 
-#define BEACON_STUB_TIMER 3
 #define BEACON_STUB_MS 2000 /* Temporary fake beacon delay */
 
 #define BACKUP_TIMER 4
@@ -25,126 +25,84 @@
 #define FAKE_BEACON
 
 typedef enum {
-  InitPSubState,
-  SpinInPlace,
-  Backup,
-  FrontCorrection,
+    InitPState,
+    TurnTowardsBeacon,
+    Done
 } FindStartSubHSMState_t;
 
 static const char *StateNames[] = {
     "InitPSubState",
-    "SpinInPlace",
-    "Backup",
-    "FrontCorrection",
+    "TurnTowardsBeacon",
+    "Done"
 };
 
-static FindStartSubHSMState_t CurrentState = InitPSubState;
+static FindStartSubHSMState_t CurrentState = InitPState;
 
-/**
- * @Function InitFindStartSubHSM(void)
- * @return TRUE if successful, FALSE otherwise
- * @brief Initializes the sub-state machine */
 uint8_t InitSHSM_FindBeacon(void) {
-  ES_Event returnEvent;
-  CurrentState = InitPSubState;
+    ES_Event returnEvent;
+    CurrentState = InitPState;
 
-  returnEvent = RunSHSM_LocateBeacon(INIT_EVENT);
-  return (returnEvent.EventType == ES_NO_EVENT) ? TRUE : FALSE;
+    returnEvent = RunSHSM_LocateBeacon(INIT_EVENT);
+    return (returnEvent.EventType == ES_NO_EVENT) ? TRUE : FALSE;
 }
 
-/**
- * @Function RunFindStartSubHSM(ES_Event ThisEvent)
- * @param ThisEvent - The event to be processed
- * @return ES_Event - Unhandled events or ES_NO_EVENT */
 ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
-  uint8_t makeTransition = FALSE;
-  FindStartSubHSMState_t nextState;
+    uint8_t makeTransition = FALSE;
+    FindStartSubHSMState_t nextState;
 
-  ES_Tattle();
+    ES_Tattle();
 
-  switch (CurrentState) {
+    switch (CurrentState) {
+        case InitPState:
+            if (ThisEvent.EventType == ES_ENTRY) {
+                TRANSITION_TO(TurnTowardsBeacon, ES_NO_EVENT);
+            }
+            break;
 
-  case InitPSubState:
-    if (ThisEvent.EventType == ES_INIT) {
-      nextState = SpinInPlace;
-      makeTransition = TRUE;
-      ThisEvent.EventType = ES_NO_EVENT;
+        case TurnTowardsBeacon:
+            switch (ThisEvent.EventType) {
+                
+                case ES_ENTRY:
+                    Drive_SetMecanum(0, 0, SPIN_SPEED);
+                    printf("JIT\n");
+                    ES_Timer_InitTimer(BEACON_STUB_TIMER, BEACON_STUB_MS);
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+                    
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam != BEACON_STUB_TIMER)
+                        TRANSITION_TO(BEACON_CROSSED, ES_NO_EVENT);
+                    // do something
+                    break;
+                    
+                case BEACON_CROSSED:
+                    nextState = Done;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+                    
+                case ES_EXIT:
+                    ES_Timer_StopTimer(BEACON_STUB_TIMER);
+                    Drive_Stop();
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+            }
+            break;
+            
+        case Done:
+            ThisEvent.EventType = LOCATE_BEACON_DONE;
+            return ThisEvent;
     }
-    break;
 
-  // First Entry Event. Determines Functionality of spinning
-  case SpinInPlace:
-    // start driving the mecanum wheels in a spin direction
-    if (ThisEvent.EventType == ES_ENTRY) {
-      Drive_SetMecanum(0, 0, SPIN_SPEED);
-      ES_Timer_InitTimer(BEACON_STUB_TIMER, BEACON_STUB_MS);
-      ThisEvent.EventType = ES_NO_EVENT;
-    } else if (ThisEvent.EventType == ES_TIMEOUT &&
-               ThisEvent.EventParam == BEACON_STUB_TIMER) {
-      // Within this event, check the beacon presence
-      // we can begin to backup after beacon is detected
-      // Check Beacon Prototype. For now we use define for beacon found sine code not present
-      #ifdef FAKE_BEACON
-      // ThisEvent.EventType = BEACON_FOUND;
-      #elif 
-      // ThisEvent.EventType = ES_NO_EVENT;
-      #endif
-    } else if (ThisEvent.EventType == BEACON_FOUND) {
-      // begin backing up when we detect beacon
-      nextState = Backup;
-      makeTransition = TRUE;
-      ThisEvent.EventType = ES_NO_EVENT;
-    } else if (ThisEvent.EventType == ES_EXIT) {
-      ES_Timer_StopTimer(BEACON_STUB_TIMER);
-      Drive_Stop();
-      ThisEvent.EventType = ES_NO_EVENT;
+    // Execute transition cleanly if flagged
+    if (makeTransition) {
+        // Execute Exit actions of current state safely without recursion
+        RunSHSM_LocateBeacon(EXIT_EVENT);
+        CurrentState = nextState;
+        // Execute Entry actions of next state
+        RunSHSM_LocateBeacon(ENTRY_EVENT);
     }
-    break;
 
-  case Backup:
-    if (ThisEvent.EventType == ES_ENTRY) {
-      ES_Timer_InitTimer(BACKUP_TIMER, BACKUP_DURATION_MS);
-      Drive_SetMecanum(-BACK_SPEED, 0, 0);
-      ThisEvent.EventType = ES_NO_EVENT;
-    } else if (ThisEvent.EventType == ES_TIMEOUT &&
-               ThisEvent.EventParam == BACKUP_TIMER) {
-      nextState = FrontCorrection;
-      makeTransition = TRUE;
-      ThisEvent.EventType = ES_NO_EVENT;
-    } else if (ThisEvent.EventType == ES_EXIT) {
-      ES_Timer_StopTimer(BACKUP_TIMER);
-      Drive_Stop();
-      ThisEvent.EventType = ES_NO_EVENT;
-    }
-    break;
-
-  case FrontCorrection:
-    // Pass events down to the lower-level alignment HSM
-    ThisEvent = RunSHSM_AlignFrontWall(ThisEvent);
-
-    if (ThisEvent.EventType == FRONT_CORRECTION_DONE) {
-      // Post completion back to parent HSM
-      ES_Event returnEvent = {FIND_START_DONE, 0};
-      PostHSM(returnEvent);
-
-      // Sub-HSM is complete, consume event
-      ThisEvent.EventType = ES_NO_EVENT;
-    }
-    break;
-
-  default:
-    break;
-  }
-
-  // Execute transition cleanly if flagged
-  if (makeTransition) {
-    // Execute Exit actions of current state safely without recursion
-    RunSHSM_LocateBeacon(EXIT_EVENT);
-    CurrentState = nextState;
-    // Execute Entry actions of next state
-    RunSHSM_LocateBeacon(ENTRY_EVENT);
-  }
-
-  ES_Tail();
-  return ThisEvent;
+    ES_Tail();
+    return ThisEvent;
 }

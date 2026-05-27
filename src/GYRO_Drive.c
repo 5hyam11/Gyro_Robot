@@ -4,7 +4,7 @@
 #include "IO_Ports.h"
 #include "GYRO.h"
 
-/* PWM pins - each motor on its own */
+    /* PWM pins - each motor on its own */
 #define PWM_FL  PWM_PORTY12
 #define PWM_FR  PWM_PORTY04
 #define PWM_BL  PWM_PORTZ06
@@ -137,34 +137,34 @@ void Drive_Stop(void) {
     SetMotor(MOTOR_BL, 0);
     SetMotor(MOTOR_BR, 0);
 }
-
-void Drive_Forward(uint16_t speed) {
-    SetMotor(MOTOR_FL,  (int16_t)speed);
-    SetMotor(MOTOR_FR,  (int16_t)speed);
-    SetMotor(MOTOR_BL,  (int16_t)speed);
-    SetMotor(MOTOR_BR,  (int16_t)speed);
-}
-
-void Drive_Backward(uint16_t speed) {
-    SetMotor(MOTOR_FL, -(int16_t)speed);
-    SetMotor(MOTOR_FR, -(int16_t)speed);
-    SetMotor(MOTOR_BL, -(int16_t)speed);
-    SetMotor(MOTOR_BR, -(int16_t)speed);
-}
-
-void Drive_Left(uint16_t speed) {
-    SetMotor(MOTOR_FL, -(int16_t)speed);
-    SetMotor(MOTOR_FR,  (int16_t)speed);
-    SetMotor(MOTOR_BL,  (int16_t)speed);
-    SetMotor(MOTOR_BR, -(int16_t)speed);
-}
-
-void Drive_Right(uint16_t speed) {
-    SetMotor(MOTOR_FL,  (int16_t)speed);
-    SetMotor(MOTOR_FR, -(int16_t)speed);
-    SetMotor(MOTOR_BL, -(int16_t)speed);
-    SetMotor(MOTOR_BR,  (int16_t)speed);
-}
+//
+//void Drive_Forward(uint16_t speed) {
+//    SetMotor(MOTOR_FL,  (int16_t)speed);
+//    SetMotor(MOTOR_FR,  (int16_t)speed);
+//    SetMotor(MOTOR_BL,  (int16_t)speed);
+//    SetMotor(MOTOR_BR,  (int16_t)speed);
+//}
+//
+//void Drive_Backward(uint16_t speed) {
+//    SetMotor(MOTOR_FL, -(int16_t)speed);
+//    SetMotor(MOTOR_FR, -(int16_t)speed);
+//    SetMotor(MOTOR_BL, -(int16_t)speed);
+//    SetMotor(MOTOR_BR, -(int16_t)speed);
+//}
+//
+//void Drive_Left(uint16_t speed) {
+//    SetMotor(MOTOR_FL, -(int16_t)speed);
+//    SetMotor(MOTOR_FR,  (int16_t)speed);
+//    SetMotor(MOTOR_BL,  (int16_t)speed);
+//    SetMotor(MOTOR_BR, -(int16_t)speed);
+//}
+//
+//void Drive_Right(uint16_t speed) {
+//    SetMotor(MOTOR_FL,  (int16_t)speed);
+//    SetMotor(MOTOR_FR, -(int16_t)speed);
+//    SetMotor(MOTOR_BL, -(int16_t)speed);
+//    SetMotor(MOTOR_BR,  (int16_t)speed);
+//}
 
 void Drive_SetMecanum(int16_t y, int16_t x, int16_t spin) {
     int16_t fl = y + x + spin;

@@ -20,19 +20,19 @@
 
 typedef enum {
     InitPState,
-    FindStart,
-    FindFrontEdge,
+    LocateBeacon,
+    AlignFrontWall,
     FollowLine,
     FollowAvoidObject,
     FindBackEdge,
     FindGoal,
     InISZ,
-} AutoRobotHSMState_t;
+} HSM_State_t;
 
 static const char *StateNames[] = {
     "InitPState",
-    "FindStart",
-    "FindFrontEdge",
+    "LocateBeacon",
+    "AlignFrontWall",
     "FollowLine",
     "FollowAvoidObject",
     "FindBackEdge",
@@ -40,9 +40,8 @@ static const char *StateNames[] = {
     "InISZ",
 };
 
-static AutoRobotHSMState_t CurrentState = InitPState;
+static HSM_State_t CurrentState = InitPState;
 static uint8_t MyPriority;
-
 
 uint8_t InitHSM(uint8_t Priority) {
     MyPriority = Priority;
@@ -59,79 +58,77 @@ uint8_t PostHSM(ES_Event ThisEvent) {
 
 ES_Event RunHSM(ES_Event ThisEvent) {
     uint8_t makeTransition = FALSE;
-    AutoRobotHSMState_t nextState;
+    HSM_State_t nextState;
 
     ES_Tattle();
 
     switch (CurrentState) {
 
-    case InitPState:
-        if (ThisEvent.EventType == ES_INIT) {
-            InitSHSM_FindBeacon();
-            nextState = FindStart;
-            makeTransition = TRUE;
-            ThisEvent.EventType = ES_NO_EVENT;
-        }
-        break;
+        case InitPState:
+            if (ThisEvent.EventType == ES_INIT)
+                TRANSITION_TO(LocateBeacon, ES_NO_EVENT);
+            break;
 
-    case FindStart:
-        ThisEvent = RunSHSM_LocateBeacon(ThisEvent);
-        if (ThisEvent.EventType == FIND_START_DONE) {
-            nextState = InISZ;
-            makeTransition = TRUE;
-            ThisEvent.EventType = ES_NO_EVENT;
-        }
-        break;
+        case LocateBeacon:
+            ThisEvent = RunSHSM_LocateBeacon(ThisEvent);
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    break;
+                case LOCATE_BEACON_DONE:
+                    TRANSITION_TO(AlignFrontWall, ES_NO_EVENT);
+                    break;
+            }
+            break;
 
-    case FindFrontEdge:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY: break;
-        case ES_EXIT:  break;
-        default:       break;
-        }
-        break;
+        case AlignFrontWall:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY: break;
+                case ES_EXIT: break;
+                default: break;
+            }
+            break;
 
-    case FollowLine:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY: break;
-        case ES_EXIT:  break;
-        default:       break;
-        }
-        break;
+        case FollowLine:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY: break;
+                case ES_EXIT: break;
+                default: break;
+            }
+            break;
 
-    case FollowAvoidObject:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY: break;
-        case ES_EXIT:  break;
-        default:       break;
-        }
-        break;
+        case FollowAvoidObject:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY: break;
+                case ES_EXIT: break;
+                default: break;
+            }
+            break;
 
-    case FindBackEdge:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY: break;
-        case ES_EXIT:  break;
-        default:       break;
-        }
-        break;
+        case FindBackEdge:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY: break;
+                case ES_EXIT: break;
+                default: break;
+            }
+            break;
 
-    case FindGoal:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY: break;
-        case ES_EXIT:  break;
-        default:       break;
-        }
-        break;
+        case FindGoal:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY: break;
+                case ES_EXIT: break;
+                default: break;
+            }
+            break;
 
-    case InISZ:
-        switch (ThisEvent.EventType) {
-        case ES_ENTRY: break;
-        default:       break;
-        }
-        break;
+        case InISZ:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY: break;
+                default: break;
+            }
+            break;
 
-    default:
-        break;
+        default:
+            break;
     }
 
     if (makeTransition == TRUE) {
