@@ -8,19 +8,31 @@
 #include "GYRO.h"
 
 typedef enum {
-    TAPE_BL = PIN3,
-    TAPE_B = PIN4,
-    TAPE_BR = PIN5,
-    TAPE_R = PIN6,
-    TAPE_FR = PIN8,
-    TAPE_F = PIN10,
-    TAPE_FL = PIN11,
-    TAPE_L = PIN12
-} TapeSensorIndex_t;
+    TAPE_BL_PIN = PIN3,
+    TAPE_B_PIN = PIN4,
+    TAPE_BR_PIN = PIN5,
+    TAPE_R_PIN = PIN6,
+    TAPE_FR_PIN = PIN8,
+    TAPE_F_PIN = PIN10,
+    TAPE_FL_PIN = PIN11,
+    TAPE_L_PIN = PIN12
+} TapeSensorPin_t;
 
-#define TAPE_HIGH 0
+static const TapeSensorPin_t TapeSensorPins[] = {TAPE_BL_PIN, TAPE_B_PIN, TAPE_BR_PIN, TAPE_R_PIN, TAPE_FR_PIN, TAPE_F_PIN, TAPE_FL_PIN, TAPE_L_PIN};
 
-static const TapeSensorIndex_t TapeSensorIndexVals[] = {TAPE_FL, TAPE_F, TAPE_FR, TAPE_R, TAPE_BR, TAPE_B, TAPE_BL, TAPE_L};
+static const uint16_t TapeSensorPinBitmask = TAPE_BL_PIN | TAPE_B_PIN | TAPE_BR_PIN | TAPE_R_PIN | TAPE_FR_PIN | TAPE_F_PIN | TAPE_FL_PIN | TAPE_L_PIN;
+
+typedef enum {
+    TAPE_BL = 0,
+    TAPE_B = 1,
+    TAPE_BR = 2,
+    TAPE_R = 3,
+    TAPE_FR = 4,
+    TAPE_F = 5,
+    TAPE_FL = 6,
+    TAPE_L = 7
+} TapeSensor_t;
+
 
 uint8_t InitTapeService(uint8_t Priority);
 
@@ -28,9 +40,7 @@ uint8_t PostTapeService(ES_Event ThisEvent);
 
 ES_Event RunTapeService(ES_Event ThisEvent);
 
-uint8_t TapeService_IsOnTape(TapeSensorIndex_t which);
-
-uint8_t TapeService_AnyOnTape(void);
+uint8_t TapeService_IsOnTape(TapeSensor_t sensor);
 
 static void SampleAllSensors(void);
 
