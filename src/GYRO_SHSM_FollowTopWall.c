@@ -5,9 +5,6 @@
 #include "ES_Framework.h"
 #include "GYRO.h"
 
-#define K_TRANS 0.4f
-#define K_ROT 0.3f
-
 typedef enum {
     InitPSubState,
     // line following and adjustments
@@ -120,8 +117,7 @@ ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
             }
             break;
         case Done:
-            if (ThisEvent.EventType == ES_ENTRY)
-            ThisEvent.EventType = DONE;
+            break;
 
         default:  // all unhandled states fall into here
             break;
