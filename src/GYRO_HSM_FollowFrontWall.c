@@ -12,12 +12,14 @@
 typedef enum {
     InitPState,
     DriftRight,
+    CrabRight,
     Done
 } SHSM_State_t;
 
 static const char *StateNames[] = {
     "InitPState",
     "DriftRight",
+    "CrabRight",
     "Done"
 };
 
@@ -40,10 +42,27 @@ ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent) {
                 case ES_ENTRY:
                     Drive_SetMecanum(-100, -1000, 0);
                     break;
+                case TAPE_DETECTED:
+                    if (ThisEvent.EventParam == TAPE_BR)
+                        TRANSITION_TO(CrabRight, ES_NO_EVENT);
+                    break;
+            }
+            break;
+
+        case CrabRight:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    Drive_SetMecanum(0, -800, 0);
+                    break;
+                case TAPE_LOST:
+                    if (ThisEvent.EventParam == TAPE_R)
+                        TRANSITION_TO(Done, ES_NO_EVENT);
+                    break;
             }
             break;
 
         case Done:
+            Drive_Stop();
             ThisEvent.EventType = ThisEvent.EventType == ES_EXIT ? ES_NO_EVENT : SHSM_DONE;
             return ThisEvent;
     }

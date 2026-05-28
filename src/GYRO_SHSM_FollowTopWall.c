@@ -6,7 +6,7 @@
 #include "GYRO.h"
 
 typedef enum {
-    InitPSubState,
+    InitPState,
     // line following and adjustments
     followLine,  // default following state
     RecoverCW,   // recover clockwise
@@ -27,19 +27,10 @@ static const char* StateNames[] = {
     "Done"            //
 };
 
-static TopWallAlignState_t CurrentState = InitPSubState;
+static TopWallAlignState_t CurrentState = InitPState;
 // static uint8_t MyPriority;
 
-uint8_t InitSHSM_FollowTopWall(void) {
-    ES_Event returnEvent;
 
-    CurrentState = InitPSubState;
-    returnEvent = RunSHSM_FollowTopWall(INIT_EVENT);
-    if (returnEvent.EventType == ES_NO_EVENT) {
-        return TRUE;
-    }
-    return FALSE;
-}
 
 ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
     uint8_t makeTransition = FALSE;  // use to flag transition
@@ -48,13 +39,9 @@ ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
     ES_Tattle();  // trace call stack
 
     switch (CurrentState) {
-        case InitPSubState:  // If current state is initial Psedudo State
-            if (ThisEvent.EventType == ES_INIT)  // only respond to ES_Init
-            {
-                // Transition logic from Initial Pseudo-State
-                // Attempt to enter the first active state (SearchingForLine)
+        case InitPState:  // If current state is initial Psedudo State
+            if (ThisEvent.EventType != ES_EXIT)
                 TRANSITION_TO(followLine, ES_NO_EVENT);
-            }
             break;
         case followLine:
             switch (ThisEvent.EventType) {
