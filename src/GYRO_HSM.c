@@ -24,23 +24,17 @@ typedef enum {
     LocateBeacon,
     AlignFrontWall,
     FollowFrontWall,
+    FollowRightWall,
     InISZ,
     Done,
 } HSM_State_t;
 
 static const char *StateNames[] = {
-    "InitPState",         //
-    "LocateBeacon",       //
-    "AlignFrontWall",     //
-    "FollowLine",         //
-    "FollowAvoidObject",  //
-    "FindBackEdge",       //
-    "FindGoal",           //
-    "InISZ",              //
     "InitPState",
     "LocateBeacon",
     "AlignFrontWall",
     "FollowFrontWall",
+    "FollowRightWall",
     "InISZ",
     "Done"
 };
@@ -90,12 +84,22 @@ ES_Event RunHSM(ES_Event ThisEvent) {
 
         case FollowFrontWall:
             ThisEvent = RunSHSM_FollowFrontWall(ThisEvent);
+            
+            printf("HERE in HSM and %d\n", ThisEvent.EventType == SHSM_DONE); fflush(stdout);
+
+            if (ThisEvent.EventType == SHSM_DONE) {
+                TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
+            }
+            break;
+
+        case FollowRightWall:
+            ThisEvent = RunSHSM_FollowRightWall(ThisEvent);
 
             if (ThisEvent.EventType == SHSM_DONE) {
                 TRANSITION_TO(Done, ES_NO_EVENT);
             }
             break;
-            
+
         case Done:
             ThisEvent.EventType = ES_NO_EVENT;
             break;

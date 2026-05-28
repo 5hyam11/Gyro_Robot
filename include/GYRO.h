@@ -17,6 +17,8 @@
         ThisEvent.EventType = (eventType); \
     } while(0)
 
+#define SHSM_DONE() PostHSM((ES_Event) {SHSM_DONE, 0})
+
 // #define debug
 
 #endif

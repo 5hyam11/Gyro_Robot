@@ -91,8 +91,14 @@ ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
             break;
 
         case Done:
-            ThisEvent.EventType = SHSM_DONE;
-            return ThisEvent;
+            if (ThisEvent.EventType == ES_ENTRY) {
+
+                PostHSM((ES_Event) {
+                    SHSM_DONE, 0
+                });
+            }
+            ThisEvent.EventType != ES_EXIT ? SHSM_DONE : ES_NO_EVENT;
+            break;
     }
 
     // Execute transition cleanly if flagged

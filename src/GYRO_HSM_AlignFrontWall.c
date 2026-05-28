@@ -35,7 +35,9 @@
 #include "ES_Framework.h"
 #include "GYRO.h"
 
-typedef enum { InitPSubState, Reverse, Foward, Done } SHSM_State_t;
+typedef enum {
+    InitPSubState, Reverse, Foward, Done
+} SHSM_State_t;
 
 static const char *StateNames[] = {
     "InitPSubState", "Reverse", "Forward", "Done"
@@ -73,8 +75,6 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                 case ES_EXIT:
                     Drive_Stop();
                     break;
-                default:
-                    break;
             }
             break;
 
@@ -88,9 +88,9 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                     switch (ThisEvent.EventParam) {
                         case TAPE_FL:
                             printf(
-                                "FL Detected FR is %d\n",
-                                TapeService_IsOnTape(TAPE_FR)
-                            );
+                                    "FL Detected FR is %d\n",
+                                    TapeService_IsOnTape(TAPE_FR)
+                                    );
                             if (TapeService_IsOnTape(TAPE_FR)) {
                                 TRANSITION_TO(Done, ES_NO_EVENT);
                                 break;
@@ -99,9 +99,9 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                             break;
                         case TAPE_FR:
                             printf(
-                                "FR Detected FL is %d\n",
-                                TapeService_IsOnTape(TAPE_FL)
-                            );
+                                    "FR Detected FL is %d\n",
+                                    TapeService_IsOnTape(TAPE_FL)
+                                    );
                             if (TapeService_IsOnTape(TAPE_FL)) {
                                 TRANSITION_TO(Done, ES_NO_EVENT);
                                 break;
@@ -123,14 +123,18 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                 case ES_EXIT:
                     Drive_Stop();
                     break;
-                default:
-                    break;
             }
             break;
 
         case Done:
-            ThisEvent.EventType = ThisEvent.EventType == ES_EXIT ? ES_NO_EVENT : SHSM_DONE;
-            return ThisEvent;
+            if (ThisEvent.EventType == ES_ENTRY) {
+
+                PostHSM((ES_Event) {
+                    SHSM_DONE, 0
+                });
+            }
+            ThisEvent.EventType != ES_EXIT ? SHSM_DONE : ES_NO_EVENT;
+            break;
     }
 
     if (makeTransition == TRUE) {

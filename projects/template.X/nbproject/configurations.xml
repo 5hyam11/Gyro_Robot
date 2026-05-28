@@ -65,7 +65,7 @@
         <itemPath>../../src/GYRO_HSM_LocateBeacon.c</itemPath>
         <itemPath>../../src/GYRO_HSM_FollowFrontWall.c</itemPath>
         <itemPath>../../src/GYRO_HSM_AlignFrontWall.c</itemPath>
-        <itemPath>../../src/GYRO_SHSM_FollowTopWall.c</itemPath>
+        <itemPath>../../src/GYRO_SHSM_FollowRightWall.c</itemPath>
       </logicalFolder>
       <itemPath>../../ece118-library/src/AD.c</itemPath>
       <itemPath>../../ece118-library/src/BOARD.c</itemPath>
@@ -108,7 +108,7 @@
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC32</languageToolchain>
         <languageToolchainVersion>5.10</languageToolchainVersion>
-        <platform>4</platform>
+        <platform>3</platform>
       </toolsSet>
       <packs>
         <pack name="PIC32MX_DFP" vendor="Microchip" version="1.6.369"/>

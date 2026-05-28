@@ -37,8 +37,7 @@ ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent);
 // Follow Top Wall //
 /////////////////////
 
-//uint8_t  InitSHSM_FollowTopWall(void);
-//ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent);
+ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent);
 //
 //uint8_t  InitFollowAvoidObjectSubHSM(void);
 //ES_Event RunFollowAvoidObjectSubHSM(ES_Event ThisEvent);

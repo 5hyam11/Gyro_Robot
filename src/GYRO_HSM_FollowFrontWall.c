@@ -41,6 +41,7 @@ ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Drive_SetMecanum(-100, -1000, 0);
+                    ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case TAPE_DETECTED:
                     if (ThisEvent.EventParam == TAPE_BR)
@@ -53,24 +54,34 @@ ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Drive_SetMecanum(0, -800, 0);
+                    ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case TAPE_LOST:
-                    if (ThisEvent.EventParam == TAPE_R)
+                    if (ThisEvent.EventParam == TAPE_R) {
                         TRANSITION_TO(Done, ES_NO_EVENT);
+                        printf("TAPE LOST\n");
+                        fflush(stdout);
+                    }
                     break;
             }
             break;
 
         case Done:
-            Drive_Stop();
-            ThisEvent.EventType = ThisEvent.EventType == ES_EXIT ? ES_NO_EVENT : SHSM_DONE;
-            return ThisEvent;
+             if (ThisEvent.EventType == ES_ENTRY) {
+
+                PostHSM((ES_Event) {
+                    SHSM_DONE, 0
+                });
+            }
+            ThisEvent.EventType != ES_EXIT ? SHSM_DONE : ES_NO_EVENT;
+            break;
     }
 
     if (makeTransition == TRUE) {
+        Drive_Stop();
         RunSHSM_FollowFrontWall(EXIT_EVENT);
         CurrentState = nextState;
-        RunSHSM_FollowFrontWall(ENTRY_EVENT);
+        ThisEvent = RunSHSM_FollowFrontWall(ENTRY_EVENT);
     }
 
     ES_Tail();
