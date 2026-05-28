@@ -1,4 +1,5 @@
 #include <stdio.h>
+
 #include "BOARD.h"
 #include "ES_Configure.h"
 #include "ES_Framework.h"
@@ -10,25 +11,27 @@
 typedef enum {
     InitPSubState,
     // line following and adjustments
-    followLine, // default following state
-    RecoverCW, // recover clockwise
-    RecoverCCW, // recover counterclockwise
-    // object avoidance and recovery
-    AvoidDown, // go around object
-    AvoidForward, // go above object
-    AboidBack, // go back to line
+    followLine,  // default following state
+    RecoverCW,   // recover clockwise
+    RecoverCCW,  // recover counterclockwise
+    // // object avoidance and recovery
+    // AvoidDown,     // go around object
+    // AvoidForward,  // go above object
+    // AboidBack,     // go back to line
+    Done,
 
 } TopWallAlignState_t;
 
 static const char* StateNames[] = {
-    "InitPSubState", //
-    "followLine", //
-    "RecoverCW", //
-    "RecoverCCW", //
+    "InitPSubState",  //
+    "followLine",     //
+    "RecoverCW",      //
+    "RecoverCCW",     //
+    "Done"            //
 };
 
 static TopWallAlignState_t CurrentState = InitPSubState;
-static uint8_t MyPriority;
+// static uint8_t MyPriority;
 
 uint8_t InitSHSM_FollowTopWall(void) {
     ES_Event returnEvent;
@@ -42,14 +45,14 @@ uint8_t InitSHSM_FollowTopWall(void) {
 }
 
 ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
-    uint8_t makeTransition = FALSE; // use to flag transition
-    TopWallAlignState_t nextState; // <- change type to correct enum
+    uint8_t makeTransition = FALSE;  // use to flag transition
+    TopWallAlignState_t nextState;   // <- change type to correct enum
 
-    ES_Tattle(); // trace call stack
+    ES_Tattle();  // trace call stack
 
     switch (CurrentState) {
-        case InitPSubState: // If current state is initial Psedudo State
-            if (ThisEvent.EventType == ES_INIT) // only respond to ES_Init
+        case InitPSubState:  // If current state is initial Psedudo State
+            if (ThisEvent.EventType == ES_INIT)  // only respond to ES_Init
             {
                 // Transition logic from Initial Pseudo-State
                 // Attempt to enter the first active state (SearchingForLine)
@@ -76,6 +79,8 @@ ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
                     Drive_SetMecanum(0, 0, 0);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
+                default:
+                    break;
             }
             break;
 
@@ -85,7 +90,8 @@ ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
                 // start turning
                 Drive_SetMecanum(0, 1000, 600);
                 ThisEvent.EventType = ES_NO_EVENT;
-            } else if (ThisEvent.EventType == TAPE_LOST) { // do check for timer
+            } else if (ThisEvent.EventType == TAPE_LOST) {  // do check for
+                                                            // timer
                 // end the timer event (if needed)
                 // stop the turn
                 TRANSITION_TO(followLine, ES_NO_EVENT);
@@ -102,7 +108,8 @@ ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
                 Drive_SetMecanum(0, 1000, -600);
                 ThisEvent.EventType = ES_NO_EVENT;
             } else if (ThisEvent.EventType == TAPE_LOST) {
-                // Check specifically if the loss occurred on the front right sensor
+                // Check specifically if the loss occurred on the front right
+                // sensor
                 if (ThisEvent.EventParam == TAPE_FR) {
                     // Action: Stop the turn and transition to followLine state
                     TRANSITION_TO(followLine, ES_NO_EVENT);
@@ -112,13 +119,16 @@ ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
                 ThisEvent.EventType = ES_NO_EVENT;
             }
             break;
+        case Done:
+            if (ThisEvent.EventType == ES_ENTRY)
+            ThisEvent.EventType = DONE;
 
-        default: // all unhandled states fall into here
+        default:  // all unhandled states fall into here
             break;
-    } // end switch on Current State
+    }  // end switch on Current State
 
     if (makeTransition ==
-            TRUE) { // making a state transition, send EXIT and ENTRY
+        TRUE) {  // making a state transition, send EXIT and ENTRY
         // 1. Exit current state
         RunSHSM_FollowTopWall(EXIT_EVENT);
         // 2. Change state
@@ -127,7 +137,7 @@ ES_Event RunSHSM_FollowTopWall(ES_Event ThisEvent) {
         RunSHSM_FollowTopWall(ENTRY_EVENT);
     }
 
-    ES_Tail(); // trace call stack end
+    ES_Tail();  // trace call stack end
     return ThisEvent;
 }
 

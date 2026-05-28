@@ -13,10 +13,11 @@
  *   FindFrontEdge ... FindGoal  (stubs)
  */
 
+#include "GYRO_HSM.h"
+
+#include "BOARD.h"
 #include "ES_Configure.h"
 #include "ES_Framework.h"
-#include "BOARD.h"
-#include "GYRO_HSM.h"
 
 typedef enum {
     InitPState,
@@ -30,14 +31,14 @@ typedef enum {
 } HSM_State_t;
 
 static const char *StateNames[] = {
-    "InitPState",
-    "LocateBeacon",
-    "AlignFrontWall",
-    "FollowLine",
-    "FollowAvoidObject",
-    "FindBackEdge",
-    "FindGoal",
-    "InISZ",
+    "InitPState",         //
+    "LocateBeacon",       //
+    "AlignFrontWall",     //
+    "FollowLine",         //
+    "FollowAvoidObject",  //
+    "FindBackEdge",       //
+    "FindGoal",           //
+    "InISZ",              //
 };
 
 static HSM_State_t CurrentState = InitPState;
@@ -63,7 +64,6 @@ ES_Event RunHSM(ES_Event ThisEvent) {
     ES_Tattle();
 
     switch (CurrentState) {
-
         case InitPState:
             if (ThisEvent.EventType == ES_INIT) {
                 TRANSITION_TO(LocateBeacon, ES_NO_EVENT);
@@ -72,13 +72,15 @@ ES_Event RunHSM(ES_Event ThisEvent) {
 
         case LocateBeacon:
             ThisEvent = RunSHSM_LocateBeacon(ThisEvent);
-            
+
             switch (ThisEvent.EventType) {
                 case LOCATE_BEACON_DONE:
                     printf("Transitioning to AlignFrontWall!\n");
                     fflush(stdout);
 
                     TRANSITION_TO(AlignFrontWall, ES_NO_EVENT);
+                    break;
+                default:
                     break;
             }
             break;
@@ -87,8 +89,11 @@ ES_Event RunHSM(ES_Event ThisEvent) {
             ThisEvent = RunSHSM_AlignFrontWall(ThisEvent);
 
             switch (ThisEvent.EventType) {
-                default: break;
+                default:
+                    break;
             }
+            break;
+        default:
             break;
     }
 

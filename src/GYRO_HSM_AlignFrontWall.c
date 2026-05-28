@@ -28,24 +28,17 @@
  *     Drive backward briefly, then VectorCorrection.
  */
 
-#include "ES_Configure.h"
-#include "ES_Framework.h"
-#include "BOARD.h"
-#include "GYRO.h"
 #include <ES_Timers.h>
 
-typedef enum {
-    InitPSubState,
-    Reverse,
-    Foward,
-    Done
-} SHSM_State_t;
+#include "BOARD.h"
+#include "ES_Configure.h"
+#include "ES_Framework.h"
+#include "GYRO.h"
+
+typedef enum { InitPSubState, Reverse, Foward, Done } SHSM_State_t;
 
 static const char *StateNames[] = {
-    "InitPSubState",
-    "Reverse",
-    "Forward",
-    "Done"
+    "InitPSubState", "Reverse", "Forward", "Done"
 };
 
 static SHSM_State_t CurrentState = InitPSubState;
@@ -86,6 +79,8 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                 case ES_EXIT:
                     Drive_Stop();
                     break;
+                default:
+                    break;
             }
             break;
 
@@ -98,7 +93,10 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                     ES_Timer_StopTimer(MAIN_TIMER);
                     switch (ThisEvent.EventParam) {
                         case TAPE_FL:
-                            printf("FL Detected FR is %d\n", TapeService_IsOnTape(TAPE_FR));
+                            printf(
+                                "FL Detected FR is %d\n",
+                                TapeService_IsOnTape(TAPE_FR)
+                            );
                             if (TapeService_IsOnTape(TAPE_FR)) {
                                 TRANSITION_TO(Done, ES_NO_EVENT);
                                 break;
@@ -106,7 +104,10 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                             Drive_SetMecanum(-200, 0, -800);
                             break;
                         case TAPE_FR:
-                            printf("FR Detected FL is %d\n", TapeService_IsOnTape(TAPE_FL));
+                            printf(
+                                "FR Detected FL is %d\n",
+                                TapeService_IsOnTape(TAPE_FL)
+                            );
                             if (TapeService_IsOnTape(TAPE_FL)) {
                                 TRANSITION_TO(Done, ES_NO_EVENT);
                                 break;
@@ -127,6 +128,8 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                     ThisEvent.EventType = ES_NO_EVENT;
                 case ES_EXIT:
                     Drive_Stop();
+                    break;
+                default:
                     break;
             }
             break;
