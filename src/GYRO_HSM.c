@@ -20,13 +20,14 @@
 #include "ES_Framework.h"
 
 typedef enum {
-    InitPState,
-    LocateBeacon,
-    AlignFrontWall,
-    FollowFrontWall,
-    FollowRightWall,
-    InISZ,
-    Done,
+    InitPState = 0,
+    LocateBeacon = 1,
+    AlignFrontWall = 2,
+    FollowFrontWall = 3,
+    FollowRightWall = 4,
+    Maneuver = 5,
+    InISZ = 6,
+    Done = 7,
 } HSM_State_t;
 
 static const char *StateNames[] = {
@@ -35,6 +36,7 @@ static const char *StateNames[] = {
     "AlignFrontWall",
     "FollowFrontWall",
     "FollowRightWall",
+    "Maneuver",
     "InISZ",
     "Done"
 };
@@ -60,11 +62,15 @@ ES_Event RunHSM(ES_Event ThisEvent) {
     HSM_State_t nextState;
 
     ES_Tattle();
-
+    // lower SHSM tells top level to switch event
+    if (ThisEvent.EventType == HSM_TRANSITION) {
+        TRANSITION_TO((HSM_State_t) ThisEvent.EventParam, ES_NO_EVENT);
+    }
+    
     switch (CurrentState) {
         case InitPState:
             if (ThisEvent.EventType == ES_INIT) {
-                TRANSITION_TO(LocateBeacon, ES_NO_EVENT);
+                TRANSITION_TO(AlignFrontWall, ES_NO_EVENT);
             }
             break;
 
@@ -84,8 +90,9 @@ ES_Event RunHSM(ES_Event ThisEvent) {
 
         case FollowFrontWall:
             ThisEvent = RunSHSM_FollowFrontWall(ThisEvent);
-            
-            printf("HERE in HSM and %d\n", ThisEvent.EventType == SHSM_DONE); fflush(stdout);
+
+            printf("HERE in HSM and %d\n", ThisEvent.EventType == SHSM_DONE);
+            fflush(stdout);
 
             if (ThisEvent.EventType == SHSM_DONE) {
                 TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
@@ -97,6 +104,14 @@ ES_Event RunHSM(ES_Event ThisEvent) {
 
             if (ThisEvent.EventType == SHSM_DONE) {
                 TRANSITION_TO(Done, ES_NO_EVENT);
+            }
+            break;
+
+        case Maneuver:
+            ThisEvent = RunSHSM_Maneuver(ThisEvent);
+
+            if (ThisEvent.EventType == SHSM_DONE) {
+                TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
             }
             break;
 

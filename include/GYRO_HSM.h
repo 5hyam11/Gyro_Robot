@@ -11,8 +11,8 @@
 // HSM Service functions //
 ///////////////////////////
 
-uint8_t  InitHSM(uint8_t Priority);
-uint8_t  PostHSM(ES_Event ThisEvent);
+uint8_t InitHSM(uint8_t Priority);
+uint8_t PostHSM(ES_Event ThisEvent);
 ES_Event RunHSM(ES_Event ThisEvent);
 
 ///////////////////
@@ -33,11 +33,19 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent);
 
 ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent);
 
-/////////////////////
-// Follow Top Wall //
-/////////////////////
+///////////////////////
+// Follow Right Wall //
+///////////////////////
 
 ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent);
+
+//////////////
+// Maneuver //
+//////////////
+
+ES_Event RunSHSM_Maneuver(ES_Event ThisEvent);
+
+
 //
 //uint8_t  InitFollowAvoidObjectSubHSM(void);
 //ES_Event RunFollowAvoidObjectSubHSM(ES_Event ThisEvent);
