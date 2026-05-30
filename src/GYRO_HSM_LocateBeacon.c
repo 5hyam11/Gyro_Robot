@@ -79,12 +79,7 @@ ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
                 case BEACON_CROSSED:
                     TRANSITION_TO(Rotate90, ES_NO_EVENT);
                     break;
-
-                case ES_EXIT:
-                    ES_Timer_StopTimer(BEACON_STUB_TIMER);
-                    Drive_Stop();
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
+                    
             }
             break;
 
@@ -117,7 +112,6 @@ ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
         ES_Timer_StopTimer(MAIN_TIMER);
         RunSHSM_LocateBeacon(EXIT_EVENT);
         CurrentState = nextState;
-        // Execute Entry actions of next state
         RunSHSM_LocateBeacon(ENTRY_EVENT);
     }
 

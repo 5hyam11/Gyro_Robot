@@ -26,11 +26,11 @@ typedef enum {
     FollowFrontWall = 3,
     FollowRightWall = 4,
     Maneuver = 5,
-    InISZ = 6,
+    AlignISZ = 6,
     Done = 7,
 } HSM_State_t;
 
-#define FIRST_STATE AlignFrontWall
+#define FIRST_STATE LocateBeacon
 
 static const char *StateNames[] = {
     "InitPState",
@@ -39,7 +39,7 @@ static const char *StateNames[] = {
     "FollowFrontWall",
     "FollowRightWall",
     "Maneuver",
-    "InISZ",
+    "AlignISZ",
     "Done"
 };
 
@@ -49,7 +49,7 @@ static uint8_t MyPriority;
 uint8_t InitHSM(uint8_t Priority) {
     MyPriority = Priority;
     CurrentState = InitPState;
-    InitEventChecker(); 
+    InitEventChecker();
 
 
     if (ES_PostToService(MyPriority, INIT_EVENT) == TRUE) {
@@ -111,18 +111,33 @@ ES_Event RunHSM(ES_Event ThisEvent) {
             ThisEvent = RunSHSM_FollowRightWall(ThisEvent);
 
             if (ThisEvent.EventType == SHSM_DONE) {
-                TRANSITION_TO(Done, ES_NO_EVENT);
+                TRANSITION_TO(AlignISZ, ES_NO_EVENT);
             }
             break;
 
         case Maneuver:
-            ThisEvent = RunSHSM_Maneuver(ThisEvent);
 
+            if (ThisEvent.EventType == ES_ENTRY) {
+
+                ThisEvent = RunSHSM_Maneuver((ES_Event) {
+                    ES_INIT, 0});
+
+            } else {
+                ThisEvent = RunSHSM_Maneuver(ThisEvent);
+
+            }
             if (ThisEvent.EventType == SHSM_DONE) {
                 TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
             }
             break;
 
+        case AlignISZ:
+            ThisEvent = RunSHSM_AlignISZ(ThisEvent);
+
+            if (ThisEvent.EventType == SHSM_DONE) {
+                TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
+            }
+            break;
         case Done:
             ThisEvent.EventType = ES_NO_EVENT;
             break;

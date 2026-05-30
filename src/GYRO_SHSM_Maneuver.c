@@ -130,7 +130,7 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
         case BehindOBJRight:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-100, -700, 0);
+                    Drive_SetMecanum(-100, -650, 0);
 
                     uint32_t RightMS = LeftMS > 500 ? LeftMS - 500 : 0;
                     if (RightMS == 0)
@@ -150,7 +150,7 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
         case DriftRight:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-100, -1000, 0);
+                    Drive_SetMecanum(100, -1000, 0);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case TAPE_DETECTED:
@@ -175,13 +175,26 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
             break;
 
         case Done:
-            if (ThisEvent.EventType == ES_ENTRY) {
+            switch (ThisEvent.EventType) {
 
-                PostHSM((ES_Event) {
-                    SHSM_DONE, 0
-                });
+                case ES_ENTRY:
+                    PostHSM((ES_Event) {
+                        SHSM_DONE, 0
+                    });
+                    break;
+
+                case ES_EXIT:
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+
+                case ES_INIT:
+                    TRANSITION_TO(InitPState, ES_NO_EVENT);
+                    break;
+
+                default:
+                    ThisEvent.EventType = SHSM_DONE;
+                    break;
             }
-            ThisEvent.EventType != ES_EXIT ? SHSM_DONE : ES_NO_EVENT;
             break;
     }
 

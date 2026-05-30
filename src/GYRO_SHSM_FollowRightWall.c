@@ -29,11 +29,11 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
     SHSM_State_t nextState;
 
     ES_Tattle();
-
-    if (ThisEvent.EventType == BUMP_PRESSED) {
-        uint16_t eventParam = ThisEvent.EventParam;
-
-    }
+//
+//    if (ThisEvent.EventType == BUMP_PRESSED) {
+//        uint16_t eventParam = ThisEvent.EventParam;
+//
+//    }
 
 
     switch (CurrentState) {

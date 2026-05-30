@@ -50,6 +50,13 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent);
 //uint8_t  InitFollowAvoidObjectSubHSM(void);
 //ES_Event RunFollowAvoidObjectSubHSM(ES_Event ThisEvent);
 
+
+////////////////////////
+// Line Up In the ISZ //
+////////////////////////
+
+ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent);
+
 ////////////////////////
 // Launch Steel Balls //
 ////////////////////////
