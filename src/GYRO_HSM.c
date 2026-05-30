@@ -47,6 +47,9 @@ static uint8_t MyPriority;
 uint8_t InitHSM(uint8_t Priority) {
     MyPriority = Priority;
     CurrentState = InitPState;
+    InitEventChecker(); 
+
+
     if (ES_PostToService(MyPriority, INIT_EVENT) == TRUE) {
         return TRUE;
     }
@@ -58,6 +61,9 @@ uint8_t PostHSM(ES_Event ThisEvent) {
 }
 
 ES_Event RunHSM(ES_Event ThisEvent) {
+    printf("%s %d\n", EventNames[ThisEvent.EventType], ThisEvent.EventParam);
+    fflush(stdout);
+
     uint8_t makeTransition = FALSE;
     HSM_State_t nextState;
 
@@ -66,11 +72,11 @@ ES_Event RunHSM(ES_Event ThisEvent) {
     if (ThisEvent.EventType == HSM_TRANSITION) {
         TRANSITION_TO((HSM_State_t) ThisEvent.EventParam, ES_NO_EVENT);
     }
-    
+
     switch (CurrentState) {
         case InitPState:
             if (ThisEvent.EventType == ES_INIT) {
-                TRANSITION_TO(AlignFrontWall, ES_NO_EVENT);
+                TRANSITION_TO(LocateBeacon, ES_NO_EVENT);
             }
             break;
 

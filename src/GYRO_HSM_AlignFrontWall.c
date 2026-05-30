@@ -62,7 +62,7 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Drive_SetMecanum(-850, 0, 0);
-                    ES_Timer_InitTimer(MAIN_TIMER, 9000);
+                    ES_Timer_InitTimer(MAIN_TIMER, 900);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case ES_TIMEOUT:

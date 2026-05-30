@@ -5,7 +5,7 @@
 #ifndef CONFIGURE_H
 #define CONFIGURE_H
 
-#define USE_TATTLETALE
+//#define USE_TATTLETALE
 
 /****************************************************************************/
 
@@ -35,6 +35,7 @@ typedef enum {
 
     /* beacon (stubbed inside FindStartSubHSM for now) */
     BEACON_CROSSED,
+    BEACON_DETECTED,
     BEACON_LOST,
 
     /* HSM completion events */
@@ -61,7 +62,8 @@ static const char *EventNames[] __attribute__((unused)) = {
     "TAPE_LOST",
     "BUMP_PRESSED",
     "BUMP_LOST",
-    "BEACON_FOUND",
+    "BEACON_CROSSED",
+    "BEACON_DETECTED",
     "BEACON_LOST",
     "SHSM_DONE",
     "HSM_TRANSITION",
@@ -70,7 +72,7 @@ static const char *EventNames[] __attribute__((unused)) = {
 
 /****************************************************************************/
 #define EVENT_CHECK_HEADER <GYRO.h>
-#define EVENT_CHECK_LIST
+#define EVENT_CHECK_LIST SampleADCPins
 
 /****************************************************************************/
 /* Timer wiring
@@ -101,6 +103,8 @@ static const char *EventNames[] __attribute__((unused)) = {
 #define TIMER15_RESP_FUNC TIMER_UNUSED
 
 #define TAPE_SAMPLE_TIMER 1
+#define ADC_TIMER 2
+
 #define BEACON_STUB_TIMER 3
 #define GYROS_EYES_TIMER 7
 #define MAIN_TIMER 11

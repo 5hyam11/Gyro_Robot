@@ -3,7 +3,20 @@
 
 #include <stdint.h>
 
-uint8_t DoNothing();
+typedef enum {
+    BeaconOnLeft,
+    BeaconOnRight
+} BeaconDir_t;
 
+typedef enum {
+    IR_Right,
+    IR_Left,
+    IR_Right_10,
+    IR_Left_10
+} IRSensor_t;
+
+uint8_t InitEventChecker();
+
+uint8_t SampleADCPins();
 
 #endif

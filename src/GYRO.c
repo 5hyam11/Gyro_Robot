@@ -10,25 +10,28 @@
 int main(void) {
     BOARD_Init();
 
+
     printf("\r\n\r\n=== GYRO ZEPPELI ===\r\n");
 
     if (!Drive_Init()) {
         printf("FATAL: Drive_Init failed\r\n");
-        while (1) ;
+        while (1);
     }
-    
 
-    
+
+
     printf("Drive: OK\r\n");
 
     if (ES_Initialize() != Success) {
         printf("FATAL: ES_Initialize failed\r\n");
-        while (1) ;
+        while (1);
     }
     printf("Framework: OK. Running...\r\n");
 
-    ES_Run();   /* never returns */
-    
+
+
+    ES_Run(); /* never returns */
+
     printf("DONE");
     return 0;
 
