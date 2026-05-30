@@ -28,7 +28,7 @@ static float lerpVals[4] = {0, 0, 0, 0};
 static float prevLerpVals[4] = {0, 0, 0, 0};
 static float scales[4] = {1, 5, 0, 0};
 static float lerpRate = 0.1;
-static float minCrossingValue = 60.f;
+static float minCrossingValue = 30.f;
 static uint8_t beaconDetected = 0;
 
 

@@ -30,6 +30,8 @@ typedef enum {
     Done = 7,
 } HSM_State_t;
 
+#define FIRST_STATE AlignFrontWall
+
 static const char *StateNames[] = {
     "InitPState",
     "LocateBeacon",
@@ -76,7 +78,7 @@ ES_Event RunHSM(ES_Event ThisEvent) {
     switch (CurrentState) {
         case InitPState:
             if (ThisEvent.EventType == ES_INIT) {
-                TRANSITION_TO(LocateBeacon, ES_NO_EVENT);
+                TRANSITION_TO(FIRST_STATE, ES_NO_EVENT);
             }
             break;
 

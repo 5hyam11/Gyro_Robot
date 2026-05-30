@@ -57,7 +57,7 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
                 case ES_ENTRY:
                     printf("ARC CW\n");
                     fflush(stdout);
-                    Drive_SetMecanum(-850, 0, 100);
+                    Drive_SetMecanum(-1000, 0, 100);
                     break;
 
                 case TAPE_LOST:
@@ -93,7 +93,7 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
         case ArcCCW:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-850, 0, -300);
+                    Drive_SetMecanum(-1000, 0, -300);
                     break;
 
                 case TAPE_LOST:
@@ -128,7 +128,7 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
         case Reverse:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-850, 0, 0);
+                    Drive_SetMecanum(-1000, 0, 0);
                     break;
 
                 case TAPE_DETECTED:

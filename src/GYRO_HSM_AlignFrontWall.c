@@ -95,7 +95,7 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                                 TRANSITION_TO(Done, ES_NO_EVENT);
                                 break;
                             }
-                            Drive_SetMecanum(-200, 0, -800);
+                            Drive_SetMecanum(-200, 0, -650);
                             break;
                         case TAPE_FR:
                             printf(
@@ -106,7 +106,7 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                                 TRANSITION_TO(Done, ES_NO_EVENT);
                                 break;
                             }
-                            Drive_SetMecanum(-200, 0, 800);
+                            Drive_SetMecanum(-200, 0, 650);
                             break;
                     }
                     ThisEvent.EventType = ES_NO_EVENT;
@@ -115,7 +115,7 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
                     switch (ThisEvent.EventParam) {
                         case TAPE_FL:
                         case TAPE_FR:
-                            Drive_SetMecanum(850, 0, 0);
+                            Drive_SetMecanum(800, 0, 0);
                             break;
                     }
                     break;

@@ -7,9 +7,11 @@
 
 typedef enum {
     InitPState,
-    BehindOBJFoward,
+    //    BehindOBJFoward,
     BehindOBJReverse,
     BehindOBJLeft,
+    LeftOBJ,
+    BehindOBJRight,
     DriftRight,
     CrabRight,
     Done,
@@ -18,15 +20,20 @@ typedef enum {
 
 static const char* StateNames[] = {
     "InitPSubState",
-    "BehindOBJFoward",
+    //    "BehindOBJFoward",
     "BehindOBJReverse",
     "BehindOBJLeft",
+    "LeftOBJ",
+    "BehindOBJRight",
     "DriftRight",
     "CrabRight",
     "Done"
 };
 
 static SHSM_State_t CurrentState = InitPState;
+static int LeftMS = 0; // the amount of time spent drifting left
+static uint32_t StartLeftTime = 0;
+static int OBJS_Cleared = 0;
 
 ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
     uint8_t makeTransition = FALSE;
@@ -35,41 +42,29 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
     ES_Tattle();
     switch (CurrentState) {
         case InitPState:
-            if (ThisEvent.EventType != ES_EXIT)
-                TRANSITION_TO(BehindOBJFoward, ES_NO_EVENT);
-            break;
-
-        case BehindOBJFoward:
-            switch (ThisEvent.EventType) {
-                case ES_ENTRY:
-                    Drive_SetMecanum(1000, 0, 0);
-                    ES_Timer_InitTimer(MAIN_TIMER, 70);
-                    break;
-
-                case ES_TIMEOUT:
-                    if (ThisEvent.EventParam == MAIN_TIMER)
-                        TRANSITION_TO(BehindOBJLeft, ES_NO_EVENT);
-                    break;
+            if (ThisEvent.EventType != ES_EXIT) {
+                OBJS_Cleared = 0;
+                TRANSITION_TO(BehindOBJLeft, ES_NO_EVENT);
             }
             break;
 
         case BehindOBJLeft:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(0, 1000, 0);
-                    ES_Timer_InitTimer(MAIN_TIMER, 150);
+                    Drive_SetMecanum(-100, 1000, 0);
+                    StartLeftTime = ES_Timer_GetTime();
                     break;
 
-                case ES_TIMEOUT:
-                    if (ThisEvent.EventParam == MAIN_TIMER)
-                        TRANSITION_TO(BehindOBJReverse, ES_NO_EVENT);
+                case ES_EXIT:
+                    LeftMS += ES_Timer_GetTime() - StartLeftTime;
                     break;
 
-                case BUMP_PRESSED:
+                case BUMP_LOST:
                     switch (ThisEvent.EventParam) {
                         case BUMP_BR:
                         case BUMP_BL:
-                            TRANSITION_TO(BehindOBJFoward, ES_NO_EVENT);
+                            if (!BumpService_IsPressed(BUMP_BR) && !BumpService_IsPressed(BUMP_BL))
+                                TRANSITION_TO(BehindOBJReverse, ES_NO_EVENT);
                             break;
                     }
                     break;
@@ -80,7 +75,34 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Drive_SetMecanum(-1000, 0, 0);
-                    ES_Timer_InitTimer(MAIN_TIMER, 1200);
+                    ES_Timer_InitTimer(MAIN_TIMER, 800);
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam != MAIN_TIMER) break;
+
+                    TRANSITION_TO(LeftOBJ, ES_NO_EVENT);
+                    break;
+
+                case BUMP_PRESSED:
+                    switch (ThisEvent.EventParam) {
+                        case BUMP_BR:
+                        case BUMP_BL:
+                            TRANSITION_TO(BehindOBJLeft, ES_NO_EVENT);
+                            break;
+                    }
+                    break;
+            }
+            break;
+
+        case LeftOBJ:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    OBJS_Cleared++;
+                    Drive_SetMecanum(-1000, -100, 50);
+                    ES_Timer_InitTimer(MAIN_TIMER, 800);
+                    ThisEvent.EventType = ES_NO_EVENT;
                     break;
 
                 case ES_TIMEOUT:
@@ -90,11 +112,36 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
 
                 case BUMP_PRESSED:
                     switch (ThisEvent.EventParam) {
-                        case BUMP_BR:
-                        case BUMP_BL:
-                            TRANSITION_TO(BehindOBJFoward, ES_NO_EVENT);
+                        case BUMP_FL:
+                            if (OBJS_Cleared == 1)
+                                TRANSITION_TO(BehindOBJLeft, ES_NO_EVENT);
+                            else
+                                TRANSITION_TO(BehindOBJRight, ES_NO_EVENT);
+                            break;
+                        case BUMP_FR:
+                            TRANSITION_TO(BehindOBJRight, ES_NO_EVENT);
                             break;
                     }
+
+                    break;
+            }
+            break;
+
+        case BehindOBJRight:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    Drive_SetMecanum(-100, -700, 0);
+
+                    uint32_t RightMS = LeftMS > 500 ? LeftMS - 500 : 0;
+                    if (RightMS == 0)
+                        TRANSITION_TO(DriftRight, ES_NO_EVENT);
+                    else
+                        ES_Timer_InitTimer(MAIN_TIMER, RightMS); // go left the amount of time drifted right - 500 ms before checking for tape
+                    break;
+
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam != MAIN_TIMER) break;
+                    TRANSITION_TO(DriftRight, ES_NO_EVENT);
                     break;
             }
             break;
@@ -140,7 +187,6 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
 
     if (makeTransition == TRUE) {
         ES_Timer_StopTimer(MAIN_TIMER);
-        ES_Timer_StopTimer(SECOND_TIMER);
         Drive_Stop();
         RunSHSM_Maneuver(EXIT_EVENT);
         CurrentState = nextState;
