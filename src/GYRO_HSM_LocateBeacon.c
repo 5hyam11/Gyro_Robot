@@ -42,8 +42,9 @@ ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
 
     switch (CurrentState) {
         case InitPState:
-            if (ThisEvent.EventType != ES_EXIT)
+            if (ThisEvent.EventType != ES_EXIT) {
                 TRANSITION_TO(TurnTowardsBeacon, ES_NO_EVENT);
+            }
             break;
 
         case TurnTowardsBeacon:
@@ -86,7 +87,7 @@ ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
         case Rotate90:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(0, 0, -1000);
+                    Drive_SetMecanum(0, 0, 1000);
                     ES_Timer_InitTimer(MAIN_TIMER, 1000);
                     break;
                 case ES_TIMEOUT:
