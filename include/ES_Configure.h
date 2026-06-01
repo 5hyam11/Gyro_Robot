@@ -5,7 +5,7 @@
 #ifndef CONFIGURE_H
 #define CONFIGURE_H
 
-//#define USE_TATTLETALE
+// #define USE_TATTLETALE
 
 /****************************************************************************/
 
@@ -45,29 +45,13 @@ typedef enum {
     NUMBEROFEVENTS,
 } ES_EventTyp_t;
 
-static const char *EventNames[] __attribute__((unused)) = {
-    "ES_NO_EVENT",
-    "ES_ERROR",
-    "ES_INIT",
-    "ES_ENTRY",
-    "ES_EXIT",
-    "ES_KEYINPUT",
-    "ES_LISTEVENTS",
-    "ES_TIMEOUT",
-    "ES_TIMERACTIVE",
-    "ES_TIMERSTOPPED",
-    "BATTERY_CONNECTED",
-    "BATTERY_DISCONNECTED",
-    "TAPE_DETECTED",
-    "TAPE_LOST",
-    "BUMP_PRESSED",
-    "BUMP_LOST",
-    "BEACON_CROSSED",
-    "BEACON_DETECTED",
-    "BEACON_LOST",
-    "SHSM_DONE",
-    "HSM_TRANSITION",
-    "NUMBEROFEVENTS",
+static const char* EventNames[] __attribute__((unused)) = {
+    "ES_NO_EVENT",    "ES_ERROR",        "ES_INIT",           "ES_ENTRY",
+    "ES_EXIT",        "ES_KEYINPUT",     "ES_LISTEVENTS",     "ES_TIMEOUT",
+    "ES_TIMERACTIVE", "ES_TIMERSTOPPED", "BATTERY_CONNECTED", "BATTERY_DISCONNECTED",
+    "TAPE_DETECTED",  "TAPE_LOST",       "BUMP_PRESSED",      "BUMP_LOST",
+    "BEACON_CROSSED", "BEACON_DETECTED", "BEACON_LOST",       "SHSM_DONE",
+    "HSM_TRANSITION", "NUMBEROFEVENTS",
 };
 
 /****************************************************************************/
@@ -98,8 +82,8 @@ static const char *EventNames[] __attribute__((unused)) = {
 #define TIMER10_RESP_FUNC TIMER_UNUSED
 #define TIMER11_RESP_FUNC PostHSM
 #define TIMER12_RESP_FUNC PostHSM
-#define TIMER13_RESP_FUNC TIMER_UNUSED
-#define TIMER14_RESP_FUNC TIMER_UNUSED
+#define TIMER13_RESP_FUNC PostHSM
+#define TIMER14_RESP_FUNC PostHSM
 #define TIMER15_RESP_FUNC TIMER_UNUSED
 
 #define TAPE_SAMPLE_TIMER 1
@@ -109,7 +93,8 @@ static const char *EventNames[] __attribute__((unused)) = {
 #define GYROS_EYES_TIMER 7
 #define MAIN_TIMER 11
 #define SECOND_TIMER 12
-
+#define SHOOTING_PERIOD 13
+#define ISZ_TOGGLE_FEED 14
 
 /****************************************************************************/
 #define MAX_NUM_SERVICES 8

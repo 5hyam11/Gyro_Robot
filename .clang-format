@@ -7,4 +7,4 @@ BinPackArguments: false
 Cpp11BracedListStyle: false
 BreakArrays: true
 AllowShortIfStatementsOnASingleLine: true
-ColumnLimit: 80
+ColumnLimit: 100

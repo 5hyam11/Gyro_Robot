@@ -36,7 +36,7 @@
  * PUBLIC #DEFINES                                                             *
  ******************************************************************************/
 
-#define MINPULSE 1000
+#define MINPULSE 0
 #define MAXPULSE 2000
 
 #define RC_PORTX03 0x001

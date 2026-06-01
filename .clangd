@@ -8,4 +8,4 @@ CompileFlags:
     - -target
     - mipsel-none-elf
     - -mcpu=mips32r2
-    -isystem, /Applications/microchip/xc32/v5.10/pic32mx/include
+    # -isystem, /Applications/microchip/xc32/v5.10/pic32mx/include

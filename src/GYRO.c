@@ -18,6 +18,28 @@ int main(void) {
         while (1);
     }
 
+//    Drive_SetMecanum(1000, 0, 0);
+//    for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 40000000;);
+//    Drive_SetMecanum(-1000, 0, 0);
+//    for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 40000000;);
+//
+//    Drive_SetMecanum(0, 1000, 0);
+//    for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 40000000;);
+//    Drive_SetMecanum(0, -1000, 0);
+//    for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 40000000;);
+//
+//    Drive_SetMecanum(0, 0, 1000);
+//    for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 40000000;);
+//    Drive_SetMecanum(0, 0, -1000);
+//    for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 40000000;);
+//    Drive_SetMecanum(0, 0, 0);
+    
+//     Drive_SetLoader(300);
+//     for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 160000000;);
+// //    Drive_SetLoader(0);
+
+//     while (1);
+
 
 
     printf("Drive: OK\r\n");
