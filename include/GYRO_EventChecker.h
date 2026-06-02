@@ -19,4 +19,6 @@ uint8_t InitEventChecker();
 
 uint8_t SampleADCPins();
 
+uint8_t UpdateMinCrossingValue();
+
 #endif

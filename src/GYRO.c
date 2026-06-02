@@ -39,16 +39,16 @@ int main(void) {
 // //    Drive_SetLoader(0);
 
 //     while (1);
+   //Drive_SetMecanum(0,0,1000);
 
 
+   printf("Drive: OK\r\n");
 
-    printf("Drive: OK\r\n");
-
-    if (ES_Initialize() != Success) {
-        printf("FATAL: ES_Initialize failed\r\n");
-        while (1);
-    }
-    printf("Framework: OK. Running...\r\n");
+   if (ES_Initialize() != Success) {
+       printf("FATAL: ES_Initialize failed\r\n");
+       while (1);
+   }
+   printf("Framework: OK. Running...\r\n");
 
 
 

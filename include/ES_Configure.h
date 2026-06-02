@@ -5,7 +5,7 @@
 #ifndef CONFIGURE_H
 #define CONFIGURE_H
 
-#define USE_TATTLETALE
+// #define USE_TATTLETALE
 
 /****************************************************************************/
 
