@@ -5,7 +5,7 @@
 #ifndef CONFIGURE_H
 #define CONFIGURE_H
 
-// #define USE_TATTLETALE
+#define USE_TATTLETALE
 
 /****************************************************************************/
 
@@ -38,6 +38,10 @@ typedef enum {
     BEACON_DETECTED,
     BEACON_LOST,
 
+    /* shoot-ball service */
+    SHOOT_BALL,
+    SHOOT_BALL_DONE,
+
     /* HSM completion events */
     SHSM_DONE,
     HSM_TRANSITION,
@@ -50,8 +54,8 @@ static const char* EventNames[] __attribute__((unused)) = {
     "ES_EXIT",        "ES_KEYINPUT",     "ES_LISTEVENTS",     "ES_TIMEOUT",
     "ES_TIMERACTIVE", "ES_TIMERSTOPPED", "BATTERY_CONNECTED", "BATTERY_DISCONNECTED",
     "TAPE_DETECTED",  "TAPE_LOST",       "BUMP_PRESSED",      "BUMP_LOST",
-    "BEACON_CROSSED", "BEACON_DETECTED", "BEACON_LOST",       "SHSM_DONE",
-    "HSM_TRANSITION", "NUMBEROFEVENTS",
+    "BEACON_CROSSED", "BEACON_DETECTED", "BEACON_LOST",       "SHOOT_BALL",
+    "SHOOT_BALL_DONE", "SHSM_DONE",      "HSM_TRANSITION",    "NUMBEROFEVENTS",
 };
 
 /****************************************************************************/
@@ -77,9 +81,9 @@ static const char* EventNames[] __attribute__((unused)) = {
 #define TIMER5_RESP_FUNC PostHSM
 #define TIMER6_RESP_FUNC PostHSM
 #define TIMER7_RESP_FUNC PostGyrosEyes
-#define TIMER8_RESP_FUNC TIMER_UNUSED
-#define TIMER9_RESP_FUNC TIMER_UNUSED
-#define TIMER10_RESP_FUNC TIMER_UNUSED
+#define TIMER8_RESP_FUNC PostShootBall
+#define TIMER9_RESP_FUNC PostShootBall
+#define TIMER10_RESP_FUNC PostShootBall
 #define TIMER11_RESP_FUNC PostHSM
 #define TIMER12_RESP_FUNC PostHSM
 #define TIMER13_RESP_FUNC PostHSM
@@ -98,7 +102,7 @@ static const char* EventNames[] __attribute__((unused)) = {
 
 /****************************************************************************/
 #define MAX_NUM_SERVICES 8
-#define NUM_SERVICES 3
+#define NUM_SERVICES 4
 
 /* slot 0 - keyboard, lowest priority */
 #define SERV_0_HEADER "ES_KeyboardInput.h"
@@ -123,15 +127,15 @@ static const char* EventNames[] __attribute__((unused)) = {
 #endif
 
 #if NUM_SERVICES > 3
-#define SERV_3_HEADER "GYRO_EyesService.h"
-#define SERV_3_INIT InitGyrosEyes
-#define SERV_3_RUN RunGyrosEyes
-#define SERV_3_QUEUE_SIZE 3
+#define SERV_3_HEADER "GYRO_ShootBall.h"
+#define SERV_3_INIT InitShootBall
+#define SERV_3_RUN RunShootBall
+#define SERV_3_QUEUE_SIZE 8
 #endif
 #if NUM_SERVICES > 4
-#define SERV_4_HEADER "TestService.h"
-#define SERV_4_INIT TestServiceInit
-#define SERV_4_RUN TestServiceRun
+#define SERV_4_HEADER "GYRO_EyesService.h"
+#define SERV_4_INIT InitGyrosEyes
+#define SERV_4_RUN RunGyrosEyes
 #define SERV_4_QUEUE_SIZE 3
 #endif
 #if NUM_SERVICES > 5
