@@ -30,13 +30,6 @@ typedef enum {
     Done = 7,
 } HSM_State_t;
 
-#define FIRST_STATE LocateBeacon
-
-#ifdef TEST_SENSORS
-#undef FIRST_STATE
-#define FIRST_STATE Done
-#endif
-
 static const char *StateNames[] = {
     "InitPState",
     "LocateBeacon",
@@ -103,8 +96,6 @@ ES_Event RunHSM(ES_Event ThisEvent) {
 
         case FollowFrontWall:
             ThisEvent = RunSHSM_FollowFrontWall(ThisEvent);
-
-            printf("HERE in HSM and %d\n", ThisEvent.EventType == SHSM_DONE);
             fflush(stdout);
 
             if (ThisEvent.EventType == SHSM_DONE) {

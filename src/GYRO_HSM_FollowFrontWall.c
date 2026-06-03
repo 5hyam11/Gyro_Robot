@@ -47,7 +47,7 @@ ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent) {
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case TAPE_DETECTED:
-                    if (ThisEvent.EventParam == TAPE_BR)
+                    if (ThisEvent.EventParam == TAPE_R)
                         TRANSITION_TO(CrabRight, ES_NO_EVENT);
                     break;
             }

@@ -48,7 +48,14 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
         case MoveOutCorner:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(1000, 1000, 0);
+                    switch (WallSide) {
+                        case RightWall:
+                            Drive_SetMecanum(1000, 1000, 0);
+                            break;
+                        case LeftWall:
+                            Drive_SetMecanum(1000, -1000, 0);
+                            break;
+                    }
                     ES_Timer_InitTimer(MAIN_TIMER, 1600);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
