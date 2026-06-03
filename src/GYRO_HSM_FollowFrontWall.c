@@ -58,8 +58,8 @@ ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent) {
                     Drive_SetMecanum(0, -800, 0);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
-                case TAPE_LOST:
-                    if (ThisEvent.EventParam == TAPE_R) {
+                case TAPE_DETECTED:
+                    if (ThisEvent.EventParam == TAPE_FR || ThisEvent.EventParam == TAPE_BR) {
                         TRANSITION_TO(Done, ES_NO_EVENT);
                         printf("TAPE LOST\n");
                         fflush(stdout);
