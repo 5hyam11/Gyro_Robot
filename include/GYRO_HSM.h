@@ -38,11 +38,15 @@ ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent);
 // Follow Right Wall //
 ///////////////////////
 
+void InitSHSM_FollowRightWall();
+
 ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent);
 
 //////////////
 // Maneuver //
 //////////////
+
+void InitSHSM_Maneuver();
 
 ES_Event RunSHSM_Maneuver(ES_Event ThisEvent);
 

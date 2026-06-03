@@ -30,6 +30,14 @@ static const char* StateNames[] = {
 
 
 static SHSM_State_t CurrentState = InitPState;
+WallSide_t WallSide = LeftWall;
+
+void InitSHSM_FollowRightWall() {
+    CurrentState = InitPState;
+
+    printf("WallSide = %d\n", WallSide);
+    fflush(stdout);
+}
 
 ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
     PRINT_TRACE();
@@ -165,7 +173,7 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
                     break;
             }
             break;
-            
+
         case Left_ArcCW:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
@@ -221,6 +229,7 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
 
                 case BUMP_PRESSED:
                     if (ThisEvent.EventParam == BUMP_BR || ThisEvent.EventParam == BUMP_BL) {
+
                         PostHSM((ES_Event) {
                             HSM_TRANSITION, 5
                         });

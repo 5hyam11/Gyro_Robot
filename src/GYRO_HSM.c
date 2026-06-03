@@ -104,26 +104,34 @@ ES_Event RunHSM(ES_Event ThisEvent) {
             break;
 
         case FollowRightWall:
-            ThisEvent = RunSHSM_FollowRightWall(ThisEvent);
 
-            if (ThisEvent.EventType == SHSM_DONE) {
-                TRANSITION_TO(AlignISZ, ES_NO_EVENT);
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    InitSHSM_FollowRightWall();
+                    ThisEvent = RunSHSM_FollowRightWall(ThisEvent);
+                    break;
+                case SHSM_DONE:
+                    TRANSITION_TO(AlignISZ, ES_NO_EVENT);
+                    break;
+                default:
+                    ThisEvent = RunSHSM_FollowRightWall(ThisEvent);
+                    break;
             }
+
             break;
 
         case Maneuver:
-
-            if (ThisEvent.EventType == ES_ENTRY) {
-
-                ThisEvent = RunSHSM_Maneuver((ES_Event) {
-                    ES_INIT, 0});
-
-            } else {
-                ThisEvent = RunSHSM_Maneuver(ThisEvent);
-
-            }
-            if (ThisEvent.EventType == SHSM_DONE) {
-                TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    InitSHSM_Maneuver();
+                    ThisEvent = RunSHSM_Maneuver(ThisEvent);
+                    break;
+                case SHSM_DONE:
+                    TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
+                    break;
+                default:
+                    ThisEvent = RunSHSM_Maneuver(ThisEvent);
+                    break;
             }
             break;
 
@@ -131,7 +139,7 @@ ES_Event RunHSM(ES_Event ThisEvent) {
             ThisEvent = RunSHSM_AlignISZ(ThisEvent);
 
             if (ThisEvent.EventType == SHSM_DONE) {
-                TRANSITION_TO(FollowRightWall, ES_NO_EVENT);
+                TRANSITION_TO(Done, ES_NO_EVENT);
             }
             break;
         case Done:

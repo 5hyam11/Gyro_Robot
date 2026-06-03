@@ -25,6 +25,6 @@ typedef enum {
     LeftWall = 1
 } WallSide_t;
 
-static WallSide_t WallSide = 1;
+extern WallSide_t WallSide;
 
 #endif

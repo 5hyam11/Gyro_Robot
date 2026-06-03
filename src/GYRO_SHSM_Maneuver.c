@@ -32,6 +32,10 @@ static int LeftMS = 0; // the amount of time spent drifting left
 static uint32_t StartLeftTime = 0;
 static int OBJS_Cleared = 0;
 
+void InitSHSM_Maneuver() {
+    CurrentState = InitPState;
+}
+
 ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
     PRINT_TRACE();
 
@@ -82,7 +86,7 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
         case BehindOBJRight:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-50, -1000, 0);
+                    Drive_SetMecanum(-50, -1000, -50);
                     ES_Timer_InitTimer(MAIN_TIMER, 3000);
 
                     break;
@@ -92,7 +96,7 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
                         case BUMP_BR:
                         case BUMP_BL:
                             if (!BumpService_IsPressed(BUMP_BR) && !BumpService_IsPressed(BUMP_BL))
-                                Drive_SetMecanum(-200, -1000, 0);
+                                Drive_SetMecanum(-100, -1000, 0);
                             break;
                     }
                     break;
@@ -106,17 +110,16 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
 
 
         case DriftRight:
-            Drive_Stop();
-//            switch (ThisEvent.EventType) {
-//                case ES_ENTRY:
-//                    Drive_SetMecanum(50, -1000, 0);
-//                    ThisEvent.EventType = ES_NO_EVENT;
-//                    break;
-//                case TAPE_DETECTED:
-//                    if (ThisEvent.EventParam == TAPE_BR)
-//                        TRANSITION_TO(CrabRight, ES_NO_EVENT);
-//                    break;
-//            }
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    Drive_SetMecanum(50, -1000, 0);
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+                case TAPE_DETECTED:
+                    if (ThisEvent.EventParam == TAPE_R)
+                        TRANSITION_TO(CrabRight, ES_NO_EVENT);
+                    break;
+            }
             ThisEvent.EventType = ES_NO_EVENT;
             break;
 
@@ -134,19 +137,17 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
             }
             break;
 
-
         case DriftLeft:
-            Drive_Stop();
-//            switch (ThisEvent.EventType) {
-//                case ES_ENTRY:
-//                    Drive_SetMecanum(50, 1000, 0);
-//                    ThisEvent.EventType = ES_NO_EVENT;
-//                    break;
-//                case TAPE_DETECTED:
-//                    if (ThisEvent.EventParam == TAPE_BL)
-//                        TRANSITION_TO(CrabLeft, ES_NO_EVENT);
-//                    break;
-//            }
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    Drive_SetMecanum(50, 1000, 0);
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+                case TAPE_DETECTED:
+                    if (ThisEvent.EventParam == TAPE_L)
+                        TRANSITION_TO(CrabLeft, ES_NO_EVENT);
+                    break;
+            }
             ThisEvent.EventType = ES_NO_EVENT;
             break;
 
@@ -168,6 +169,8 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
 
                 case ES_ENTRY:
+                    WallSide = WallSide == RightWall ? LeftWall : RightWall;
+                    
                     PostHSM((ES_Event) {
                         SHSM_DONE, 0
                     });
@@ -175,11 +178,6 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
 
                 case ES_EXIT:
                     ThisEvent.EventType = ES_NO_EVENT;
-                    WallSide = 1 - WallSide;
-                    break;
-
-                case ES_INIT:
-                    TRANSITION_TO(InitPState, ES_NO_EVENT);
                     break;
 
                 default:
