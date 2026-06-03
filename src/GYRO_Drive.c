@@ -180,7 +180,7 @@ void Drive_Stop(void) {
 //}
 
 void Drive_SetMecanum(int16_t y, int16_t x, int16_t spin) {
-    // x = x;
+    x = -x;
     // y = -y;
     int16_t fl = y + x + spin;
     int16_t fr = y - x - spin;

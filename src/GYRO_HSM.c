@@ -30,7 +30,7 @@ typedef enum {
     Done = 7,
 } HSM_State_t;
 
-#define FIRST_STATE LocateBeacon
+#define FIRST_STATE AlignFrontWall
 
 static const char *StateNames[] = {
     "InitPState",
@@ -63,7 +63,7 @@ uint8_t PostHSM(ES_Event ThisEvent) {
 }
 
 ES_Event RunHSM(ES_Event ThisEvent) {
-    printf("%s %d\n", EventNames[ThisEvent.EventType], ThisEvent.EventParam);
+    printf("HSM %s: %s %d\n", StateNames[CurrentState], EventNames[ThisEvent.EventType], ThisEvent.EventParam);
     fflush(stdout);
 
     uint8_t makeTransition = FALSE;

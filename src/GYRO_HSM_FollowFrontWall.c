@@ -26,6 +26,8 @@ static const char *StateNames[] = {
 static SHSM_State_t CurrentState = InitPState;
 
 ES_Event RunSHSM_FollowFrontWall(ES_Event ThisEvent) {
+        printf("Follow Front Wall %s: %s %d\n", StateNames[CurrentState], EventNames[ThisEvent.EventType], ThisEvent.EventParam);
+
     uint8_t makeTransition = FALSE;
     SHSM_State_t nextState;
 

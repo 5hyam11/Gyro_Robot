@@ -34,6 +34,7 @@ static HSM_State_t CurrentState = InitPState;
 static int RotateDir = 0;
 
 ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
+    printf("Locate Beacon %s: %s %d\n", StateNames[CurrentState], EventNames[ThisEvent.EventType], ThisEvent.EventParam);
 
     uint8_t makeTransition = FALSE;
     HSM_State_t nextState;
@@ -87,7 +88,7 @@ ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
         case Rotate90:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(0, 0, 1000);
+                    Drive_SetMecanum(0, 0, -1000);
                     ES_Timer_InitTimer(MAIN_TIMER, 1000);
                     break;
                 case ES_TIMEOUT:

@@ -31,6 +31,9 @@ static uint32_t StartLeftTime = 0;
 static int OBJS_Cleared = 0;
 
 ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
+        printf("Align ISZ %s: %s %d\n", StateNames[CurrentState], EventNames[ThisEvent.EventType], ThisEvent.EventParam);
+
+    
     uint8_t makeTransition = FALSE;
     SHSM_State_t nextState = CurrentState;
 
