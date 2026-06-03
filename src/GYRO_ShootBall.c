@@ -73,6 +73,9 @@ ES_Event RunShootBall(ES_Event ThisEvent) {
                     RC_SetPulseTime(BLDC_BOTTOM, SHOOT_SPEED);
                     RC_SetPulseTime(BLDC_TOP, SHOOT_SPEED);
                     ES_Timer_InitTimer(SHOOT_MAIN_TIMER, 500);
+                    // we could initialize this timer at the beginning of round
+                    // if the timer goes off, we just stop the robot at end of match
+                    // could make a global timer for this?
                     ES_Timer_InitTimer(SHOOT_PERIOD_TIMER, 30000);
                     break;
 

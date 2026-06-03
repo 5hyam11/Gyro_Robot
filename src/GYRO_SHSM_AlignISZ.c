@@ -83,6 +83,7 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
                     break;
 
                 case BEACON_CROSSED:
+                    PostShootBall((ES_Event) {SHOOT_BALL, 0});
                     TRANSITION_TO(Done, ES_NO_EVENT);
                     break;
             }
