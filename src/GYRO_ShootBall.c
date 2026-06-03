@@ -56,7 +56,6 @@ ES_Event RunShootBall(ES_Event ThisEvent) {
                 (void)RC_SetPulseTime(BLDC_TOP, INIT_SPEED);
                 INIT_LOADER;
                 STOP_LOADER;
-                for (unsigned int start = _CP0_GET_COUNT(); _CP0_GET_COUNT() - start < 40000000;);
                 TRANSITION_TO(Idle, ES_NO_EVENT);
             }
             break;
@@ -76,14 +75,14 @@ ES_Event RunShootBall(ES_Event ThisEvent) {
                     // we could initialize this timer at the beginning of round
                     // if the timer goes off, we just stop the robot at end of match
                     // could make a global timer for this?
-                    ES_Timer_InitTimer(SHOOT_PERIOD_TIMER, 30000);
+                    ES_Timer_InitTimer(SHOOT_PERIOD_TIMER, 300000);
                     break;
 
                 case ES_TIMEOUT:
                     switch (ThisEvent.EventParam) {
                         case SHOOT_MAIN_TIMER:
                             DRIVE_LOADER;
-                            ES_Timer_InitTimer(SHOOT_SECOND_TIMER, 25);
+                            ES_Timer_InitTimer(SHOOT_SECOND_TIMER, 40);
                             ThisEvent.EventType = ES_NO_EVENT;
                             break;
 

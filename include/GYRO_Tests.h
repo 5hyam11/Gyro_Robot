@@ -5,7 +5,7 @@
 #include <Gyro.h>
 #include <stdio.h>
 
-//#define TEST_DRIVING
+// #define TEST_DRIVING
 #ifdef TEST_DRIVING
 void TestDriving();
 #endif
@@ -13,7 +13,7 @@ void TestDriving();
 // Prevent the bot from moving and log sensor events
 //#define TEST_SENSORS
 
-#define FIRST_STATE FollowRightWall
+#define FIRST_STATE LocateBeacon
 
 #ifdef TEST_SENSORS
 #undef FIRST_STATE
