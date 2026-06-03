@@ -63,8 +63,7 @@ uint8_t PostHSM(ES_Event ThisEvent) {
 }
 
 ES_Event RunHSM(ES_Event ThisEvent) {
-    printf("%s %d\n", EventNames[ThisEvent.EventType], ThisEvent.EventParam);
-    fflush(stdout);
+
 
     uint8_t makeTransition = FALSE;
     HSM_State_t nextState;

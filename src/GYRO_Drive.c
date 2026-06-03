@@ -137,36 +137,11 @@ void Drive_Stop(void) {
     SetMotor(MOTOR_BL, 0);
     SetMotor(MOTOR_BR, 0);
 }
-//
-//void Drive_Forward(uint16_t speed) {
-//    SetMotor(MOTOR_FL,  (int16_t)speed);
-//    SetMotor(MOTOR_FR,  (int16_t)speed);
-//    SetMotor(MOTOR_BL,  (int16_t)speed);
-//    SetMotor(MOTOR_BR,  (int16_t)speed);
-//}
-//
-//void Drive_Backward(uint16_t speed) {
-//    SetMotor(MOTOR_FL, -(int16_t)speed);
-//    SetMotor(MOTOR_FR, -(int16_t)speed);
-//    SetMotor(MOTOR_BL, -(int16_t)speed);
-//    SetMotor(MOTOR_BR, -(int16_t)speed);
-//}
-//
-//void Drive_Left(uint16_t speed) {
-//    SetMotor(MOTOR_FL, -(int16_t)speed);
-//    SetMotor(MOTOR_FR,  (int16_t)speed);
-//    SetMotor(MOTOR_BL,  (int16_t)speed);
-//    SetMotor(MOTOR_BR, -(int16_t)speed);
-//}
-//
-//void Drive_Right(uint16_t speed) {
-//    SetMotor(MOTOR_FL,  (int16_t)speed);
-//    SetMotor(MOTOR_FR, -(int16_t)speed);
-//    SetMotor(MOTOR_BL, -(int16_t)speed);
-//    SetMotor(MOTOR_BR,  (int16_t)speed);
-//}
 
 void Drive_SetMecanum(int16_t y, int16_t x, int16_t spin) {
+    y = -y;
+    spin = -spin;
+    
     int16_t fl = y + x + spin;
     int16_t fr = y - x - spin;
     int16_t bl = y - x + spin;
