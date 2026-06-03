@@ -6,6 +6,7 @@
 #include <GYRO_TapeService.h>
 #include <GYRO_Eventchecker.h>
 #include <GYRO_EyesService.h>
+#include <GYRO_Tests.h>
 
 #define EVENT_NO_EVENT (ES_Event){ES_NO_EVENT, 0}
 #define EVENT_INIT (ES_Event){ES_INIT, 0}

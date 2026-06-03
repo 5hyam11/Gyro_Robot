@@ -33,6 +33,7 @@
       <itemPath>../../include/GYRO_EventChecker.h</itemPath>
       <itemPath>../../ece118-library/include/roach.h</itemPath>
       <itemPath>../../include/GYRO_SHSM_FollowTopWall.h</itemPath>
+      <itemPath>../../include/GYRO_Tests.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -89,6 +90,7 @@
       <itemPath>../../src/GYRO_EventChecker.c</itemPath>
       <itemPath>../../src/GYRO.c</itemPath>
       <itemPath>../../src/GYRO_EyesService.c</itemPath>
+      <itemPath>../../ece118-library/include/GYRO_Tests.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>

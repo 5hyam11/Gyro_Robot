@@ -13,7 +13,7 @@
  *   FindFrontEdge ... FindGoal  (stubs)
  */
 
-#include "GYRO_HSM.h"
+#include "GYRO.h"
 
 #include "BOARD.h"
 #include "ES_Configure.h"
@@ -31,6 +31,11 @@ typedef enum {
 } HSM_State_t;
 
 #define FIRST_STATE LocateBeacon
+
+#ifdef TEST_SENSORS
+#undef FIRST_STATE
+#define FIRST_STATE Done
+#endif
 
 static const char *StateNames[] = {
     "InitPState",
