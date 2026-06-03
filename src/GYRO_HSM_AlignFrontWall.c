@@ -46,6 +46,9 @@ static const char *StateNames[] = {
 static SHSM_State_t CurrentState = InitPSubState;
 
 ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
+    PRINT_TRACE();
+
+
     uint8_t makeTransition = FALSE;
     SHSM_State_t nextState;
 

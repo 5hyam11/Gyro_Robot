@@ -20,10 +20,17 @@
 
 #define SHSM_DONE() PostHSM((ES_Event) {SHSM_DONE, 0})
 
+#define ENABLE_PRINT_TRACE
+#ifdef ENABLE_PRINT_TRACE
+
 #define PRINT_TRACE() do { \
     printf("%s: %s %s %d\n", __FILE__, StateNames[CurrentState], EventNames[ThisEvent.EventType], ThisEvent.EventParam); \
     fflush(stdout); \
 } while(0)
+
+#else
+#define PRINT_TRACE() ((void)0)
+#endif
 
 // #define debug
 

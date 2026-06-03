@@ -25,15 +25,18 @@ static const char* StateNames[] = {
 static SHSM_State_t CurrentState = InitPState;
 
 ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
+    PRINT_TRACE();
+
+
     uint8_t makeTransition = FALSE;
     SHSM_State_t nextState;
 
     ES_Tattle();
-//
-//    if (ThisEvent.EventType == BUMP_PRESSED) {
-//        uint16_t eventParam = ThisEvent.EventParam;
-//
-//    }
+    //
+    //    if (ThisEvent.EventType == BUMP_PRESSED) {
+    //        uint16_t eventParam = ThisEvent.EventParam;
+    //
+    //    }
 
 
     switch (CurrentState) {

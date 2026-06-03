@@ -34,6 +34,8 @@ static HSM_State_t CurrentState = InitPState;
 static int RotateDir = 0;
 
 ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
+    PRINT_TRACE();
+
 
     uint8_t makeTransition = FALSE;
     HSM_State_t nextState;
@@ -79,7 +81,7 @@ ES_Event RunSHSM_LocateBeacon(ES_Event ThisEvent) {
                 case BEACON_CROSSED:
                     TRANSITION_TO(Rotate90, ES_NO_EVENT);
                     break;
-                    
+
             }
             break;
 
