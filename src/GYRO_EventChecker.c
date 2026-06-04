@@ -5,7 +5,7 @@
 #include "GYRO.h"
 #include <AD.h>
 
-//#define PRINT_OUTPUT
+// #define PRINT_OUTPUT
 #ifdef USE_TATTLETALE
 #undef PRINT_OUTPUT
 #endif
@@ -28,8 +28,8 @@ static float lerpVals[4] = {0, 0, 0, 0};
 static float prevLerpVals[4] = {0, 0, 0, 0};
 static float scales[4] = {1, 1, 0, 0};
 static float lerpRate = 0.1;
-static float minCrossingValue = 10.f; // 30 when close
-static float minCrossingValueFar = 3.f; // 30 when close
+static float minCrossingValue = 50.f; // 30 when close
+static float minCrossingValueFar = 20.f; // 30 when close
 static uint8_t beaconDetected = 0;
 
 

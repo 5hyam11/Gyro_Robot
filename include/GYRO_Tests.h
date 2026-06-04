@@ -11,7 +11,7 @@ void TestDriving();
 #endif
 
 // Prevent the bot from moving and log sensor events
-//#define TEST_SENSORS
+// #define TEST_SENSORS
 
 #define FIRST_STATE LocateBeacon
 
