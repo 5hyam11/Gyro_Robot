@@ -17,11 +17,11 @@ typedef enum {
 
 static const char* StateNames[] = {
     "InitPSubState", "MoveOutCorner", "TurnTowardsBeacon",
-    "Shoot",         "Strafe",        "Done"
+    "Shoot", "Strafe", "Done"
 };
 
 static SHSM_State_t CurrentState = InitPState;
-static int LeftMS = 0;  // the amount of time spent drifting left
+static int LeftMS = 0; // the amount of time spent drifting left
 static uint32_t StartLeftTime = 0;
 static int OBJS_Cleared = 0;
 
@@ -72,20 +72,21 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
 
                 case BEACON_DETECTED:
                     Drive_SetMecanum(
-                        0, 0, ThisEvent.EventParam == BeaconOnRight ? 750 : -750
-                    );
+                            0, 0, ThisEvent.EventParam == BeaconOnRight ? 750 : -750
+                            );
                     break;
 
                 case BEACON_LOST:
                     Drive_SetMecanum(
-                        0,
-                        0,
-                        ThisEvent.EventParam == BeaconOnRight ? 1000 : 1000
-                    );
+                            0,
+                            0,
+                            ThisEvent.EventParam == BeaconOnRight ? 1000 : 1000
+                            );
                     break;
 
                 case BEACON_CROSSED:
-                    PostShootBall((ES_Event){ SHOOT_BALL, 0 });
+                    PostShootBall((ES_Event) {
+                        SHOOT_BALL, 0});
                     TRANSITION_TO(Shoot, ES_NO_EVENT);
                     break;
             }
@@ -102,22 +103,24 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
                     switch (ThisEvent.EventParam) {
                         case MAIN_TIMER:
                             uint16_t dir =
-                                beaconLastSeen == BeaconOnRight ? 1000 : -1000;
+                                    beaconLastSeen == BeaconOnRight ? 1000 : -1000;
                             Drive_SetMecanum(0, 0, dir);
-                            ES_Timer_InitTimer(
-                                MAIN_TIMER, 1600
-                            );  // shoot frequency timer
+                            ES_Timer_InitTimer(MAIN_TIMER, 1600); // shoot frequency timer
                             ES_Timer_InitTimer(SECOND_TIMER, 40);
+
+                            PostShootBall((ES_Event) {
+                                SHOOT_BALL, 0});
+
                             ThisEvent.EventType = ES_NO_EVENT;
 
                             break;
                         case SECOND_TIMER:
                             Drive_Stop();
-                            PostShootBall((ES_Event){ SHOOT_BALL, 0 });
                             ThisEvent.EventType = ES_NO_EVENT;
                             break;
                     }
                     break;
+                    
                 case SHOOT_BALL_DONE:
                     TRANSITION_TO(Done, ES_NO_EVENT);
                     break;
@@ -125,7 +128,8 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
         case Done:
 
             if (ThisEvent.EventType == ES_ENTRY)
-                PostHSM((ES_Event){ SHSM_DONE, 0 });
+                PostHSM((ES_Event) {
+                    SHSM_DONE, 0});
 
             ThisEvent.EventType != ES_EXIT ? SHSM_DONE : ES_NO_EVENT;
             break;
@@ -139,7 +143,7 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
         RunSHSM_AlignISZ(ENTRY_EVENT);
     }
 
-    ES_Tail();  // trace call stack end
+    ES_Tail(); // trace call stack end
     return ThisEvent;
 }
 
