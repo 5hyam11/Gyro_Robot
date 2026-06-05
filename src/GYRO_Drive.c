@@ -43,10 +43,10 @@
  *
  * Re-measure if battery, surface, or motors change.
  */
-#define SCALE_FL    942
-#define SCALE_FR    925
-#define SCALE_BL    888
-#define SCALE_BR    897
+#define SCALE_FL    1000
+#define SCALE_FR    1000
+#define SCALE_BL    1000
+#define SCALE_BR    1000
 typedef enum {
     MOTOR_FL = 0,
     MOTOR_FR = 1,

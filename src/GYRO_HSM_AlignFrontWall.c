@@ -18,6 +18,8 @@
  *     !L && !M && R -> hard crab left
  *     else          -> nudge forward
  *
+ * 
+ * 
  * AngleLock:
  *     L && M && R   -> DONE (FRONT_CORRECTION_DONE)
  *     !M            -> back to VectorCorrection
@@ -65,7 +67,7 @@ ES_Event RunSHSM_AlignFrontWall(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Drive_SetMecanum(-850, 0, 0);
-                    ES_Timer_InitTimer(MAIN_TIMER, 1800);
+                    ES_Timer_InitTimer(MAIN_TIMER, 900);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case ES_TIMEOUT:

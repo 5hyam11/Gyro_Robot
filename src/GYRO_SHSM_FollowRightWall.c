@@ -76,7 +76,7 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
         case Right_ArcCW:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-1000, 0, 100);
+                    Drive_SetMecanum(-1000, 0, 300);
                     break;
 
                 case TAPE_LOST:
@@ -110,7 +110,7 @@ ES_Event RunSHSM_FollowRightWall(ES_Event ThisEvent) {
         case Left_ArcCCW:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-1000, 0, -100);
+                    Drive_SetMecanum(-1000, 0, -300);
                     break;
 
                 case TAPE_LOST:

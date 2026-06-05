@@ -33,7 +33,7 @@
       <itemPath>../../include/GYRO_EventChecker.h</itemPath>
       <itemPath>../../ece118-library/include/roach.h</itemPath>
       <itemPath>../../include/GYRO_SHSM_FollowTopWall.h</itemPath>
-      <itemPath>../../include/GYRO_EyesService.h</itemPath>
+      <itemPath>../../include/GYRO_Tests.h</itemPath>
       <itemPath>../../include/GYRO_ShootBall.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -91,9 +91,9 @@
       <itemPath>../../src/GYRO_EventChecker.c</itemPath>
       <itemPath>../../src/GYRO.c</itemPath>
       <itemPath>../../src/GYRO_EyesService.c</itemPath>
+      <itemPath>../../ece118-library/include/GYRO_Tests.c</itemPath>
       <itemPath>../../src/GYRO_ShootBall.c</itemPath>
     </logicalFolder>
-    <itemPath>../../include/GYRO_Tests.h</itemPath>
   </logicalFolder>
   <sourceRootList>
     <Elem>../../ece118-library/include</Elem>
@@ -114,7 +114,7 @@
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC32</languageToolchain>
         <languageToolchainVersion>5.10</languageToolchainVersion>
-        <platform>4</platform>
+        <platform>3</platform>
       </toolsSet>
       <packs>
         <pack name="PIC32MX_DFP" vendor="Microchip" version="1.6.369"/>
@@ -367,7 +367,7 @@
         <property key="uart1io.uartioenabled" value="true"/>
         <property key="uart2io.output" value="window"/>
         <property key="uart2io.outputfile" value=""/>
-        <property key="uart2io.uartioenabled" value="true"/>
+        <property key="uart2io.uartioenabled" value="false"/>
         <property key="uart3io.output" value="window"/>
         <property key="uart3io.outputfile" value=""/>
         <property key="uart3io.uartioenabled" value="false"/>
@@ -847,7 +847,7 @@
         <property key="uart1io.uartioenabled" value="true"/>
         <property key="uart2io.output" value="window"/>
         <property key="uart2io.outputfile" value=""/>
-        <property key="uart2io.uartioenabled" value="true"/>
+        <property key="uart2io.uartioenabled" value="false"/>
         <property key="uart3io.output" value="window"/>
         <property key="uart3io.outputfile" value=""/>
         <property key="uart3io.uartioenabled" value="false"/>

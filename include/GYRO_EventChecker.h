@@ -23,4 +23,6 @@ uint8_t SampleADCPins();
 
 uint8_t UpdateMinCrossingValue();
 
+uint8_t LowerBeaconThresh();
+
 #endif

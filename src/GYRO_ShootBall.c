@@ -11,8 +11,9 @@
 #define BLDC_TOP RC_PORTV03
 #define BLDC_BOTTOM RC_PORTV04
 
-#define INIT_SPEED 1000
+#define INIT_SPEED 950
 #define SHOOT_SPEED 1250
+#define BOTTOM_SPIN 100
 
 #define INIT_LOADER IO_PortsSetPortOutputs(PORTW, PIN3)
 #define DRIVE_LOADER IO_PortsSetPortBits(PORTW, PIN3)
@@ -71,8 +72,8 @@ ES_Event RunShootBall(ES_Event ThisEvent) {
         case Shooting:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    RC_SetPulseTime(BLDC_BOTTOM, SHOOT_SPEED);
-                    RC_SetPulseTime(BLDC_TOP, SHOOT_SPEED);
+                    RC_SetPulseTime(BLDC_BOTTOM, SHOOT_SPEED + BOTTOM_SPIN);
+                    RC_SetPulseTime(BLDC_TOP, SHOOT_SPEED - BOTTOM_SPIN);
                     ES_Timer_InitTimer(SHOOT_MAIN_TIMER, 500);
                     // we could initialize this timer at the beginning of round
                     // if the timer goes off, we just stop the robot at end of
@@ -81,7 +82,7 @@ ES_Event RunShootBall(ES_Event ThisEvent) {
                     break;
                 case SHOOT_BALL:
                     DRIVE_LOADER;
-                    ES_Timer_InitTimer(SHOOT_SECOND_TIMER, 200);
+                    ES_Timer_InitTimer(SHOOT_SECOND_TIMER, 150);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
 

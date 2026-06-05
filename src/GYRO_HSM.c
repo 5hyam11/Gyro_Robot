@@ -14,7 +14,6 @@
  */
 
 #include "GYRO.h"
-
 #include "BOARD.h"
 #include "ES_Configure.h"
 #include "ES_Framework.h"

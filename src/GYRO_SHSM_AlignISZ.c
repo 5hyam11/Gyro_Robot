@@ -25,6 +25,10 @@ static int LeftMS = 0; // the amount of time spent drifting left
 static uint32_t StartLeftTime = 0;
 static int OBJS_Cleared = 0;
 
+static uint8_t AdjustCounter = 0;
+
+static int RotateDir = 0;
+
 ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
     PRINT_TRACE();
 
@@ -52,7 +56,7 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
                             Drive_SetMecanum(1000, -1000, 0);
                             break;
                     }
-                    ES_Timer_InitTimer(MAIN_TIMER, 1600);
+                    ES_Timer_InitTimer(MAIN_TIMER, 800);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
 
@@ -67,7 +71,18 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Drive_SetMecanum(0, 0, -1000);
+                    ES_Timer_InitTimer(MAIN_TIMER, 4000);
                     ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == MAIN_TIMER) {
+                        LowerBeaconThresh();
+                        Drive_SetMecanum(0, 0, RotateDir == 0 ? 1000 : -1000);
+                        RotateDir = 1 - RotateDir;
+                        ES_Timer_InitTimer(MAIN_TIMER, 4000);
+                        ThisEvent.EventType = ES_NO_EVENT;
+                    }
                     break;
 
                 case BEACON_DETECTED:
@@ -85,8 +100,9 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
                     break;
 
                 case BEACON_CROSSED:
-                    PostShootBall((ES_Event) {
-                        SHOOT_BALL, 0});
+                    //                    PostShootBall((ES_Event) {
+                    //                        SHOOT_BALL, 0
+                    //                    });
                     TRANSITION_TO(Shoot, ES_NO_EVENT);
                     break;
             }
@@ -96,20 +112,27 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Drive_Stop();
-                    ES_Timer_InitTimer(MAIN_TIMER, 3000);
+                    ES_Timer_InitTimer(MAIN_TIMER, 900);
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case ES_TIMEOUT:
                     switch (ThisEvent.EventParam) {
                         case MAIN_TIMER:
                             uint16_t dir =
-                                    beaconLastSeen == BeaconOnRight ? 1000 : -1000;
+                                    beaconLastSeen == BeaconOnRight ? 800 : -800;
                             Drive_SetMecanum(0, 0, dir);
-                            ES_Timer_InitTimer(MAIN_TIMER, 1600); // shoot frequency timer
-                            ES_Timer_InitTimer(SECOND_TIMER, 40);
+                            ES_Timer_InitTimer(MAIN_TIMER, 180); // shoot frequency timer
+                            ES_Timer_InitTimer(SECOND_TIMER, 10);
 
-                            PostShootBall((ES_Event) {
-                                SHOOT_BALL, 0});
+                            // shoot 1 out of every 4 updates
+                            if (AdjustCounter % 4 == 0) {
+                                PostShootBall((ES_Event) {
+                                    SHOOT_BALL, 0
+                                });
+                            }
+                            AdjustCounter++;
+
+
 
                             ThisEvent.EventType = ES_NO_EVENT;
 
@@ -120,7 +143,7 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
                             break;
                     }
                     break;
-                    
+
                 case SHOOT_BALL_DONE:
                     TRANSITION_TO(Done, ES_NO_EVENT);
                     break;
@@ -129,7 +152,8 @@ ES_Event RunSHSM_AlignISZ(ES_Event ThisEvent) {
 
             if (ThisEvent.EventType == ES_ENTRY)
                 PostHSM((ES_Event) {
-                    SHSM_DONE, 0});
+                    SHSM_DONE, 0
+                });
 
             ThisEvent.EventType != ES_EXIT ? SHSM_DONE : ES_NO_EVENT;
             break;

@@ -61,8 +61,8 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
         case BehindOBJLeft:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-50, 1000, 0);
-                    ES_Timer_InitTimer(MAIN_TIMER, 3000);
+                    Drive_SetMecanum(0, 1000, 0);
+                    ES_Timer_InitTimer(MAIN_TIMER, 2150);
 
                     break;
 
@@ -71,7 +71,7 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
                         case BUMP_BR:
                         case BUMP_BL:
                             if (!BumpService_IsPressed(BUMP_BR) && !BumpService_IsPressed(BUMP_BL))
-                                Drive_SetMecanum(-200, 1000, 0);
+                                Drive_SetMecanum(-100, 1000, 0);
                             break;
                     }
                     break;
@@ -86,8 +86,8 @@ ES_Event RunSHSM_Maneuver(ES_Event ThisEvent) {
         case BehindOBJRight:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Drive_SetMecanum(-50, -1000, -50);
-                    ES_Timer_InitTimer(MAIN_TIMER, 3000);
+                    Drive_SetMecanum(0, -1000, -50);
+                    ES_Timer_InitTimer(MAIN_TIMER, 2150);
 
                     break;
 

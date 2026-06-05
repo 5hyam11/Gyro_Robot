@@ -27,9 +27,9 @@ static uint32_t lastSampleTime = 0;
 static float lerpVals[4] = {0, 0, 0, 0};
 static float prevLerpVals[4] = {0, 0, 0, 0};
 static float scales[4] = {1, 1, 0, 0};
-static float lerpRate = 0.1;
-static float minCrossingValue = 50.f; // 30 when close
-static float minCrossingValueFar = 20.f; // 30 when close
+static float lerpRate = 0.15;
+static float minCrossingValue = 100.f; // 30 when close
+static float minCrossingValueFar = 40.f; // 30 when close
 static uint8_t beaconDetected = 0;
 
 
@@ -147,6 +147,11 @@ uint8_t SampleADCPins() {
 
 
     return 0;
+}
+
+uint8_t LowerBeaconThresh() {
+    minCrossingValue /= 1.2f;
+    minCrossingValueFar /= 1.2f;
 }
 
 
